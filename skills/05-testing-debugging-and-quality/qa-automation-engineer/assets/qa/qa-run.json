@@ -1,0 +1,71 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "outputDir": "qa/runs",
+  "slowRequestMs": 4000,
+  "viewports": [
+    { "name": "sm360", "width": 360, "height": 780 },
+    { "name": "md390", "width": 390, "height": 844 },
+    { "name": "lg430", "width": 430, "height": 900 },
+    { "name": "tab768", "width": 768, "height": 1024 }
+  ],
+  "targets": [
+    {
+      "name": "home",
+      "path": "/",
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 800 },
+        { "action": "click", "selector": ".header-burger", "screenshot": "burger-open", "settleMs": 700, "required": false },
+        { "action": "press", "value": "Escape" }
+      ]
+    },
+    {
+      "name": "cargo-list",
+      "path": "/cargo",
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 1500 },
+        { "action": "screenshot", "name": "loaded", "settleMs": 600 },
+        { "action": "click", "selector": "a[href^=\"/cargo/\"]", "screenshot": "detail", "settleMs": 1500, "required": false }
+      ]
+    },
+    {
+      "name": "carriers-list",
+      "path": "/carriers",
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 1500 },
+        { "action": "screenshot", "name": "loaded", "settleMs": 600 },
+        { "action": "click", "selector": "a[href^=\"/carriers/\"]", "screenshot": "detail", "settleMs": 1500, "required": false }
+      ]
+    },
+    {
+      "name": "warehouses-list",
+      "path": "/warehouses",
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 1500 },
+        { "action": "screenshot", "name": "loaded", "settleMs": 600 },
+        { "action": "click", "selector": ".mobile-filter-toggle", "screenshot": "filters-open", "settleMs": 700, "required": false },
+        { "action": "click", "selector": "a[href^=\"/warehouses/\"]", "screenshot": "detail", "settleMs": 1500, "required": false }
+      ]
+    },
+    {
+      "name": "auth",
+      "path": "/auth",
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 600 }
+      ]
+    },
+    {
+      "name": "map",
+      "path": "/map",
+      "skipE2E": true,
+      "screenshotName": "page",
+      "interactions": [
+        { "action": "wait", "value": 1500 }
+      ]
+    }
+  ]
+}

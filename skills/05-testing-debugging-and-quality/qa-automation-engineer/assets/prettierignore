@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+dist
+coverage
+playwright-report
+test-results
+*.docx
+package-lock.json
+pnpm-lock.yaml
+public
+**/*.css
+src/locales
