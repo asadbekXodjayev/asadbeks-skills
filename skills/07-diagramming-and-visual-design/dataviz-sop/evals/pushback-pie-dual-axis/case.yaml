@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pushback-pie-dual-axis
+expected_outcome: |
+  Category revenue delivered as flat, value-sorted bars (any pie kept only as a flat secondary
+  option); the deals-vs-revenue question answered without two y-scales (aligned panels, indexed lines
+  or a scatter); a short plain-language reason the user can pass to the boss; slide-legible text,
+  units, finding-style titles, and an honest note that 12 months cannot show that deals drive revenue.
+context:
+  scaffold_script: place-files.sh

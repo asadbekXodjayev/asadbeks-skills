@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: critique-colleague-chart
+expected_outcome: |
+  A severity-ranked review that flags the truncated bar axis, rainbow/jet colour on nominal
+  categories, hidden small samples (Bukhara n=51, Nukus n=23), the 9-slice exploded shadowed pie, the
+  'Chart 1' title and missing units, redundant legend and heavy grid; plus a fixed script that fixes
+  each.
+context:
+  scaffold_script: place-files.sh

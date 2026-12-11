@@ -16,4 +16,5 @@ Skills about *how to work*, not what to build: routing a task to the right skill
 | [`dispatching-parallel-agents`](dispatching-parallel-agents/SKILL.md) | Use when facing 2+ independent tasks with no shared state or sequential dependency — dispatch them to parallel agents instead of working serially. |
 | [`subagent-driven-development`](subagent-driven-development/SKILL.md) | Use when executing an implementation plan whose tasks are independent enough to dispatch to subagents within the current session. |
 | [`context-engineering`](context-engineering/SKILL.md) | Optimizes agent context setup — at the start of a new session, when output quality degrades, when switching tasks, or when configuring rules files/project context. |
-| [`doubt-driven-development`](doubt-driven-development/SKILL.md) | Subjects every non-trivial decision to a fresh-context adversarial review before it stands. For high-stakes, unfamiliar, security-sensitive, or irreversible work where verifying now is cheaper than debugging later. |
+| [`skill-father`](skill-father/SKILL.md) | Creates, updates, merges and audits skills against one standard and scores them out of 10; ships an audit script. |
+| [`writing-universal-skills`](writing-universal-skills/SKILL.md) | Writes or audits skills so they read correctly on any agent (Claude Code, Codex, Cursor, Windsurf) without harness lock-in. |

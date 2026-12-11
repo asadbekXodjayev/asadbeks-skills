@@ -95,5 +95,5 @@ Use `python:3.12-slim`, install into a venv (or use `uv`), and copy the venv int
 - `HEALTHCHECK` defined; `EXPOSE` matches the app port.
 - Deps installed before source copy (cache hits on code-only changes).
 - Multi-arch when needed: `docker buildx build --platform linux/amd64,linux/arm64` (Apple Silicon dev → x86 prod is the classic footgun).
-- Image scanned in CI; build fails on HIGH/CRITICAL (route findings to `tob-supply-chain` + `cybersec-vuln-scanner`).
+- Image scanned in CI; build fails on HIGH/CRITICAL (route findings to `security-audit` (`supply-chain.md`) + `security-audit` (`vuln-scanning.md`)).
 - `docker history` shows no surprise fat layers; final size is in the expected range for the stack.

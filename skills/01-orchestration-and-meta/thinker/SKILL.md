@@ -5,9 +5,11 @@ description: Use this skill whenever the user brings a raw idea, concept, or "I 
 
 # Thinker
 
-Thinker turns a raw idea into an approved, buildable plan — or picks up an existing project at whatever phase it's currently in. It does the *thinking* the user hasn't done yet, pulls in the right specialized skills, writes a Technical Specification as a `.docx`, and **stops there until the user approves**. Implementation happens only on a green light.
+Thinker turns a raw idea into an approved, buildable plan — or picks up an existing project at whatever phase it's currently in. It does the *thinking* the user hasn't done yet, pulls in the right specialized skills, writes a Technical Specification (Markdown by default, in the project's `docs/specs/`), and **stops there until the user approves**. Implementation happens only on a green light.
 
 The cardinal rule: **never jump to building without understanding where the project is first.** Always run Phase 0 (AUDIT) before anything else.
+
+> **Portability note.** Skill names in this document (`decider`, `debugging`, `qa-tester`, …) refer to sibling playbook files in the same skills folder. If a named playbook isn't installed in your environment, apply the practice it names directly — the routing logic still holds without a formal skill mechanism.
 
 ---
 
@@ -30,7 +32,7 @@ If no such instruction exists, **default to asking permission** before acting on
 1. DEVELOP     → think the idea through in depth — 2-3 layers down, from every side, with trade-offs and a pre-mortem
 2. CONVERGE    → present developed idea + targeted questions; refine; repeat
 3. ORCHESTRATE → call decider to pick the right skills; announce; proceed
-4. SPECIFY     → write the Technical Specification (.docx); STOP for approval
+4. SPECIFY     → write the Technical Specification (Markdown; .docx optional); STOP for approval
 5. BUILD       → only after explicit approval; implement with testing + safety skills
 ```
 
@@ -51,7 +53,7 @@ Read available signals — git log, file structure, existing docs, test files, R
 | No code, only ideas/notes/conversation | PLANNING |
 | Architecture docs exist, minimal implementation | DESIGNING |
 | Active commits, many new files, TODOs | IMPLEMENTING |
-| Error messages, "it's broken", stack traces, git bisect | DEBUGGING |
+| Error messages, "it's broken", stack traces, failed tests | DEBUGGING |
 | Test files being written, QA notes, "does this work?" | TESTING |
 | Security scan, review comments, "ready to audit?" | AUDITING |
 | Deployment config, final PR, "ready to ship?" | SHIPPING |
@@ -84,10 +86,10 @@ Based on the detected phase:
 - **New project, idea only** → run all phases (1 → 2 → 3 → 4 → 5)
 - **Has spec already, not yet built** → skip to Phase 3 (ORCHESTRATE)
 - **Mid-implementation, new feature** → skip to Phase 1 for just the feature scope, then Phase 3 → 5
-- **Mid-implementation, something is broken** → skip to Phase 3 → route to `systematic-debugging`
+- **Mid-implementation, something is broken** → skip to Phase 3 → route to `debugging`
 - **Implementation done, needs testing** → skip to Phase 3 → route to `qa-tester`, `test-driven-development`
 - **Testing done, needs security audit** → skip to Phase 3 → route to security skills
-- **Ready to ship** → skip to Phase 3 → route to `finishing-a-development-branch`, `verification-before-completion`
+- **Ready to ship** → skip to Phase 3 → route to `code-review` (`finish-branch.md`), `code-review` (`verify.md`)
 - **Post-launch, new feature request** → start a mini thinker loop for just the feature (Phases 1–4 scoped to the delta)
 
 If confident about the skip → do it without asking. If uncertain → state the assumption and give the user one chance to correct it.
@@ -173,7 +175,7 @@ How to call decider:
 1. Read `decider`'s `SKILL.md`
 2. Pass a structured summary: *"Situation: [what we're building]. Current phase: [from audit]. Needs: [what tasks must happen]."*
 3. For code work, decider returns a **Role Ledger** — the role-staged pipeline `PLAN → EXECUTE → [SECURE/A11Y/PERF] → REVIEW → TEST → VERIFY` with a status per role (the closing trio REVIEW → TEST → VERIFY is always mandatory). For non-code work it returns a simple pick.
-4. Thinker announces the ledger and proceeds role by role: *"Decider's ledger — EXECUTE: `frontend-ui-engineering` + `zustand`; A11Y mandatory (UI changed); REVIEW `code-review` → TEST `qa-tester` → VERIFY `verify`. Starting EXECUTE."*
+4. Thinker announces the ledger and proceeds role by role: *"Decider's ledger — EXECUTE: `frontend`; A11Y mandatory (UI changed); REVIEW `code-review` → TEST `qa-tester` → VERIFY `verify`. Starting EXECUTE."*
 
 Decider handles ambiguity:
 - **Confident** → thinker proceeds without asking the user
@@ -184,19 +186,20 @@ Read each chosen skill's `SKILL.md` before executing its role.
 
 ---
 
-## Phase 4 — SPECIFY (write the .docx, then stop)
+## Phase 4 — SPECIFY (write the spec, then stop)
 
 *Run for: new projects and new features. Skip for debugging, testing, auditing, shipping tasks where a spec already exists.*
 
-When the idea is locked, produce a **Technical Specification as a Word document (`.docx`)**.
+When the idea is locked, produce a **Technical Specification** as a document in the project workspace.
 
 1. Read `references/tech-spec-template.md` for the section structure and fill every section — no placeholders.
-2. Read the `docx` skill and follow it to generate a clean `.docx`. Do not write a Word file by hand.
-3. Save to the outputs directory and present the file.
+2. Write the spec as Markdown at `docs/specs/TECH-SPEC-<project>.md` (create the directory if missing). Markdown is diffable, reviewable in a PR, and readable by any tool. **Never write the spec inside this skill's own folder.**
+3. Only if the user wants a Word deliverable *and* document tooling is available (a `docx` skill, `pandoc`, or `python-docx`), additionally export a `.docx` from the Markdown — never hand-author a Word file.
+4. Present the path.
 
 Then **STOP.** *"Here's the Technical Specification. Review it — once you approve, I'll start building."*
 
-Do not write a single line of implementation code until the user approves. This gate exists even in autonomous mode.
+Do not write a single line of implementation code until the user approves. This gate exists even in autonomous mode — **with one exception:** if an autonomous orchestrator the user explicitly launched in no-questions mode (e.g. the idea-loop playbook) is driving this session, that launch *is* the approval, and Phase 4 hands the spec straight to Phase 5 without a separate stop.
 
 ---
 
@@ -221,9 +224,9 @@ Build incrementally, follow the spec's scope, log new ideas as "v-next". Walk th
 - **Add, don't echo.** Every round should make the idea measurably smarter.
 - **Recommend, don't just ask.** For every open decision, lead with a recommendation and reasoning.
 - **Converge, don't sprawl.** Each round narrows toward a buildable plan.
-- **Hold the build gate.** No implementation before the `.docx` spec is approved — even in autonomous mode.
+- **Hold the build gate.** No implementation before the spec is approved — even in autonomous mode, unless an orchestrator the user explicitly launched in no-questions mode is driving (then the launch is the approval).
 - **Close every build.** No code task is done until the closing trio has run: `code-review` → test → `verify`. Emit decider's Role Ledger and never silently skip a gate — REVIEW/TEST/VERIFY are mandatory; SECURE/A11Y/PERF are mandatory whenever the surface matches.
-- **Match the user's language.** Develop, question, and write in whatever language the user uses (Russian, Uzbek, English). The spec `.docx` follows suit.
+- **Match the user's language.** Develop, question, and write in whatever language the user uses. The spec document follows suit.
 - **Scope discipline.** Always name the smallest version that proves the idea. Park nice-to-haves as v-next.
 
 ---
@@ -245,8 +248,8 @@ Flags raised:
 ```
 ROLE LEDGER
   PLAN     ✅ scope clear (continue OTP auth flow)
-  EXECUTE  ⏳ api-communication (wire OTP endpoints + refresh)
-  SECURE   ⏳ cybersec-web-security + security-and-hardening (OTP flow, token handling)
+  EXECUTE  ⏳ frontend → data-fetching.md (wire OTP endpoints + refresh)
+  SECURE   ⏳ security-audit (web-pentest.md) + security-and-hardening (OTP flow, token handling)
   A11Y     ⏭ skipped — no new user-facing UI in this slice
   PERF     ⏭ skipped — not a perf-sensitive path
   REVIEW   ⏳ code-review
@@ -276,12 +279,12 @@ Announce ledger → proceed role by role; do not close until the trio is `✅`.
 
 **Phase 3 — ORCHESTRATE:** Thinker calls `decider`: *"Building an adaptive calculus-education web app, visualizer-first. Pre-spec stage. Current phase: PLANNING. Needs: product pressure-test, architecture, the math approach validated."* Decider returns (phase-aware): `brainstorming` / `what-if-oracle` to pressure-test, `sys-design` + `excalidraw-diagram` for architecture, `frontend-design` for the canvas direction. Thinker announces and proceeds.
 
-**Phase 4 — SPECIFY:** Write the Technical Specification `.docx` (problem, users, scope, the math approach spelled out, architecture, acceptance criteria, risks, the deferred-adaptivity decision) → stop for approval.
+**Phase 4 — SPECIFY:** Write the Technical Specification (Markdown in `docs/specs/`; problem, users, scope, the math approach spelled out, architecture, acceptance criteria, risks, the deferred-adaptivity decision) → stop for approval.
 
-**Phase 5 — BUILD:** On approval, call `decider` for the build Role Ledger — EXECUTE `frontend-ui-engineering` + `threejs`/canvas for the visualizer; A11Y mandatory (user-facing UI); REVIEW `code-review` → TEST `test-driven-development` + `qa-tester` → VERIFY `verify`. SECURE/PERF skipped with reasons (no PII in v0; perf revisited only if the canvas drops frames). Walk the ledger; the build closes only when REVIEW → TEST → VERIFY are all `✅`.
+**Phase 5 — BUILD:** On approval, call `decider` for the build Role Ledger — EXECUTE `frontend` + `threejs`/canvas for the visualizer; A11Y mandatory (user-facing UI); REVIEW `code-review` → TEST `test-driven-development` + `qa-tester` → VERIFY `verify`. SECURE/PERF skipped with reasons (no PII in v0; perf revisited only if the canvas drops frames). Walk the ledger; the build closes only when REVIEW → TEST → VERIFY are all `✅`.
 
 ---
 
 ## A note on testing this skill itself
 
-Thinker's output is judgment-based (the quality of the developed idea and the spec), so validate it live: run it on a real idea and check whether Phase 1 genuinely goes 2-3 layers deep and past every lens, whether it arrives with a defended recommendation rather than a menu, whether the rounds converge, and whether the spec is something you'd hand to a builder. Test on: (1) a brand new idea — Phase 0 detects PLANNING, all phases run, Phase 1 shows real depth; (2) a mid-build project — Phase 0 detects the phase, flags gaps, jumps to Phase 3; (3) a broken project — routes straight to `systematic-debugging`.
+Thinker's output is judgment-based (the quality of the developed idea and the spec), so validate it live: run it on a real idea and check whether Phase 1 genuinely goes 2-3 layers deep and past every lens, whether it arrives with a defended recommendation rather than a menu, whether the rounds converge, and whether the spec is something you'd hand to a builder. Test on: (1) a brand new idea — Phase 0 detects PLANNING, all phases run, Phase 1 shows real depth; (2) a mid-build project — Phase 0 detects the phase, flags gaps, jumps to Phase 3; (3) a broken project — routes straight to `debugging`.

@@ -10,6 +10,10 @@ description: >
 
 Idea Loop is a fully autonomous, self-driving workflow that takes a raw seed — one sentence to a complex brief — and iterates through every phase needed to produce a finished, tested, production-ready output. It does not stop between phases to ask permission. It runs, self-evaluates, improves, and only surfaces when done or when it hits a genuine blocker it cannot resolve alone.
 
+> **Composition rule (precedence).** Idea Loop runs sibling playbooks (brainstorming, thinker, …) in **autonomous mode**. Because the user explicitly launched the loop, each sibling's user-approval gate — brainstorming's design HARD-GATE, thinker's Phase-4 spec approval — is treated as **satisfied**: capture the design/spec as an artifact and continue without pausing. Idea Loop's own exit-condition gates (below) are the real quality bars. The loop still stops for a genuine blocker (missing credentials, an ambiguous requirement that changes the product, a destructive irreversible action) — that is not the same as a routine approval checkpoint.
+>
+> **Portability note.** Skill/command names here refer to sibling playbooks in the skills folder; if one isn't installed, apply the practice it names directly. Delegation to parallel workers is used where the environment supports it and done sequentially otherwise.
+
 ---
 
 ## The Core Promise
@@ -89,7 +93,7 @@ Parked ideas (v-next): [list]
 
 ### PHASE 2 — THINK
 
-**Skills: `thinker` (Phases 1–3 of its own flow, non-interactively) + `doubt-driven-development` (adversarial review of every non-trivial decision before it stands)**
+**Skills: `thinker` (Phases 1–3 of its own flow, non-interactively) + `code-review` (`doubt-driven.md`) (adversarial review of every non-trivial decision before it stands)**
 
 Take the brainstorm output and develop it independently into a buildable plan. Run thinker's internal DEVELOP phase:
 
@@ -117,7 +121,7 @@ Top risk: [the single biggest thing that could go wrong]
 
 ### PHASE 3 — SPEC
 
-**Skills: `thinker` (Phase 4) + `writing-plans` + `api-and-interface-design` (endpoint/type contracts) + `database-schema-designer` (data model) + `docx` (final spec doc)**
+**Skills: `thinker` (Phase 4) + `writing-plans` + `backend` (`api-design.md`) (endpoint/type contracts) + `backend` (`database.md`) (data model) + `docx` (final spec doc)**
 
 Produce a full Technical Specification following the structure in `thinker/references/tech-spec-template.md`:
 
@@ -133,7 +137,7 @@ Produce a full Technical Specification following the structure in `thinker/refer
 10. Risks, Assumptions & Open Questions
 11. Milestones
 
-Save as `.docx` using the `docx` skill. Present the file.
+Save the spec as Markdown in `docs/specs/`. Present the file. (Export `.docx` additionally only if the user wants Word and document tooling is available.)
 
 **Spec exit gate:** All 11 sections populated. No placeholder text. Acceptance criteria are objectively verifiable. If a section cannot be written without information only the user has → flag it and continue with best inference; note it as an open question.
 
@@ -164,12 +168,12 @@ For each phase, define:
 
 ### PHASE 5 — BUILD
 
-**Core build skills:** `frontend-ui-engineering`, `frontend-design`, `sys-design`, `documentation-and-adrs`, `test-driven-development`, plus domain skills picked by `decider` (see `domain-overrides.md`):
-- **Web/UI:** `frontend-ui-engineering` + `frontend-design` + `framer-motion` (motion) + `zustand` (client state) + `api-communication` (data layer) + `localization` (if multi-locale)
+**Core build skills:** `frontend`, `frontend-design`, `sys-design`, `documentation-and-adrs`, `test-driven-development`, plus domain skills picked by `decider` (see `domain-overrides.md`):
+- **Web/UI:** `frontend` (motion, state, data layer, i18n inside) + `frontend-design`
 - **3D:** `threejs`
-- **Backend/data:** `api-and-interface-design` + `database-schema-designer`
-- **Mobile:** `flutter` / `swiftui-pro`
-- **Payments:** `stripe-integration-expert`
+- **Backend/data:** `backend` (api-design.md, database.md)
+- **Mobile:** `flutter-tester` (Flutter) / `swiftui-pro` (iOS/macOS)
+- **Payments:** `backend` (`payments-stripe.md`)
 - **Assets:** `generate-image` (real images, never placeholders) + `infographics`
 - **Always-on guardrails:** `security-and-hardening` + `env-secrets-manager` (secure-by-default, no committed secrets)
 
@@ -185,7 +189,7 @@ Build rules:
 - Follow the spec. Resist scope creep. New ideas → log as v-next, do not build.
 - Build incrementally. Every phase produces working, runnable code.
 - For Three.js / animation work: read `threejs/SKILL.md` and follow its library selection and pattern guidance.
-- For UI work: read `frontend-ui-engineering/SKILL.md` for style choices, color systems, component patterns.
+- For UI work: read `frontend/SKILL.md` for style choices, color systems, component patterns.
 - For frontend aesthetics: read `frontend-design/SKILL.md` for typography and visual direction.
 
 **Build exit gate:** All acceptance criteria from the spec are met. Every feature in MVP scope is working. No placeholder UI. No console errors.
@@ -194,7 +198,7 @@ Build rules:
 
 ### PHASE 6 — QA
 
-**Skills: `qa-tester` (primary) + `browser-testing-with-devtools` (live runtime — DOM, console, network, Core Web Vitals) + `code-review` (correctness) + `a11y-audit` (WCAG 2.2 AA) + `performance-optimization` (Lighthouse / LCP·INP·CLS) + `security-review` & `cybersec-web-security` (web vulns) + `verification-before-completion` (final gate)**
+**Skills: `qa-tester` (primary) + `browser-testing-with-devtools` (live runtime — DOM, console, network, Core Web Vitals) + `code-review` (correctness) + `a11y-audit` (WCAG 2.2 AA) + `performance-optimization` (Lighthouse / LCP·INP·CLS) + `security-review` & `security-audit` (`web-pentest.md`) (web vulns) + `code-review` (`verify.md`) (final gate)**
 
 Run a multi-lens QA pass across the completed build:
 - **Functional** (`qa-tester`): detect new/changed features, static analysis, visual inspection of every page/modal/state, check every acceptance criterion
@@ -202,26 +206,33 @@ Run a multi-lens QA pass across the completed build:
 - **Correctness** (`code-review`): bug hunt on the diff
 - **Accessibility** (`a11y-audit`): WCAG 2.2 A + AA — contrast, ARIA, keyboard nav *(enforces your global accessibility rule)*
 - **Performance** (`performance-optimization`): Lighthouse ≥ 95, Core Web Vitals *(enforces your global Lighthouse rule)*
-- **Security** (`security-review` + `cybersec-web-security`): XSS, secrets, OWASP basics
+- **Security** (`security-review` + `security-audit` (`web-pentest.md`)): XSS, secrets, OWASP basics
 
 If QA finds issues:
 - Minor (styling, copy, missing empty state) → fix in-loop, re-check
 - Moderate (broken feature, logic error, a11y/perf miss) → return to BUILD phase for that component, then re-QA
 - Blocker (fundamental design issue) → surface to user with options
 
-**QA exit gate:** All acceptance criteria pass. No P0/P1 bugs. WCAG 2.2 AA clean. Lighthouse ≥ 95. No exposed secrets. QA report produced via `verification-before-completion`.
+**QA exit gate (by domain — the web bars don't apply to a CLI or a data pipeline):**
+- **Always:** all acceptance criteria pass, no P0/P1 bugs, no exposed secrets, QA report produced and the change verified end-to-end.
+- **Web/UI:** additionally WCAG 2.2 AA clean and Lighthouse ≥ 95 (LCP/INP/CLS in budget).
+- **CLI:** correct exit codes, a working `--help`, graceful error handling (no raw stack traces to users).
+- **Mobile:** widget/integration tests green; core flows exercised on a simulator/device.
+- **Library/API:** public surface documented, semver-correct, contract tests pass.
+
+Apply only the rows that fit the product; never block a CLI on Lighthouse.
 
 ---
 
 ### PHASE 6.5 — SHIP (optional — runs when seed implies a deployable product, skipped for throwaway/demo)
 
-**Skills: `git-workflow-and-versioning` + `ci-cd-and-automation` + `shipping-and-launch` + `documentation-and-adrs` + `finishing-a-development-branch`**
+**Skills: `git-workflow-and-versioning` + `ci-cd-and-automation` + `shipping-and-launch` + `documentation-and-adrs` + `code-review` (`finish-branch.md`)**
 
 - **Version control** (`git-workflow-and-versioning`): conventional commits, clean history
 - **Pipeline** (`ci-cd-and-automation`): CI with the QA gates above wired in as quality gates
 - **Launch readiness** (`shipping-and-launch`): pre-launch checklist, rollout plan, monitoring, rollback
 - **Docs** (`documentation-and-adrs`): README + ADRs for non-obvious tech choices
-- **Branch finish** (`finishing-a-development-branch`): merge / PR / cleanup
+- **Branch finish** (`code-review` (`finish-branch.md`)): merge / PR / cleanup
 
 **Ship exit gate:** Builds in CI, deploy path documented, rollback plan exists. (Skip entirely for one-off demos — note the skip.)
 
@@ -230,8 +241,8 @@ If QA finds issues:
 ### PHASE 7 — DONE
 
 Deliver the complete output:
-- All files in `/mnt/user-data/outputs/`
-- Technical Specification `.docx`
+- All files in the project workspace — announce the exact directory (the repo root, or an `./output/` folder you name)
+- Technical Specification (Markdown in `docs/specs/`; export `.docx` too only if the user wants Word and document tooling is available)
 - QA report
 - README with setup instructions
 - Summary of what was built, what was deferred to v-next, and what open questions remain
@@ -292,16 +303,16 @@ Decider returns the skill(s). Loop announces them, reads each skill's SKILL.md, 
 - Test at 60fps target; flag if below on first render
 
 ### Landing pages / marketing sites
-- Read `frontend-ui-engineering/SKILL.md` for layout patterns
+- Read `frontend/SKILL.md` for layout patterns
 - Read `frontend-design/SKILL.md` for typography and color direction
-- Use `framer-motion` for scroll reveals; `generate-image` for real assets
+- Use `frontend` (`motion.md`) for scroll reveals; `generate-image` for real assets
 - Mobile-first. Every section responsive.
 - Performance: images optimized, no render-blocking scripts
 
 ### Full-stack apps (Go/Flutter/React etc.)
 - Read `sys-design/SKILL.md` for architecture; record choices via `documentation-and-adrs`
-- Define data model with `database-schema-designer` before any code
-- API-first: spec endpoints with `api-and-interface-design`, then build them; wire the client with `api-communication`
+- Define data model with `backend` (`database.md`) before any code
+- API-first: spec endpoints with `backend` (`api-design.md`), then build them; wire the client with `frontend`
 
 ### Complex multi-module apps
 - Use `writing-plans` + `decider` to chunk phases
@@ -367,16 +378,12 @@ PHASE 7 — DONE ✅
 
 ## How to Invoke
 
-In Claude Code, run:
+Tell the agent to run this playbook on a seed:
 
 ```
-/idea-loop "your seed here"
+run the idea-loop playbook on: "your seed here"
 ```
 
-Or use the built-in `/loop` equivalent with this SKILL.md as the driver:
+Or just describe the idea naturally — an under-specified "build me X" that the user wants taken all the way should route here.
 
-```
-/loop [run idea-loop on: "Three.js app with scroll-triggered section animations, each section reveals a new geometric shape"]
-```
-
-Or just describe the idea naturally and Claude Code will route it here via `decider`.
+Harness conveniences (optional): in Claude Code this may be exposed as a slash command `/idea-loop "seed"`, or driven on a recurring cadence via `/loop`. Those are shortcuts to the same playbook; the instructions above work in any environment without them.

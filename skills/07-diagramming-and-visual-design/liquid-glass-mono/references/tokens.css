@@ -1,0 +1,334 @@
+/* Liquid Glass Mono: design tokens and core materials.
+   Contents: registered properties · light tokens · dark (system, then forced) · accessibility preferences · base ·
+             .glass material (tint, shine, bevel) · prism rim (.glass and .rim) · sheen and pointer glare ·
+             edge refraction hook · fallback · reduced motion
+   Copy the whole file into the project (or inline it in a single-file page) and build only from these variables.
+   Light is the default; dark follows the OS unless <html data-theme="light|dark"> forces one.
+   Contrast was measured, not guessed: light --text-2 is 4.55:1 or more on --card, --list, --canvas, --field and
+   default glass; --control-edge is 3.4:1 or more on --card and --list. Re-measure if you change a surface. */
+
+@property --prism-angle { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --spot-on     { syntax: "<number>"; inherits: true; initial-value: 0; }      /* pointer glare on/off, animatable */
+@property --gx          { syntax: "<length-percentage>"; inherits: true; initial-value: 30%; }  /* grabbed-card glint */
+@property --gy          { syntax: "<length-percentage>"; inherits: true; initial-value: 0%; }
+@property --refract     { syntax: "*"; inherits: false; }                            /* url(#filter) per element, never inherited */
+
+:root {
+  color-scheme: light;
+
+  /* Canvas */
+  --canvas:        #F2F2F7;
+  --canvas-image:  radial-gradient(120% 80% at 15% 0%, #FFFFFF 0%, rgba(255,255,255,0) 60%),
+                   radial-gradient(90% 70% at 100% 100%, #D8D8DE 0%, rgba(216,216,222,0) 60%),
+                   linear-gradient(180deg, #EEEEF3 0%, #E3E3E9 100%);
+
+  /* Content */
+  --list:          #E9E9EE;
+  --card:          #FFFFFF;
+  --card-hover:    #FAFAFC;
+  --card-grab:     #F6F6F9;                     /* a grabbed card: a shade off white so the glint reads */
+  --field:         rgba(118, 118, 128, 0.12);
+  --fill:          rgba(120, 120, 128, 0.16);
+  --fill-2:        rgba(120, 120, 128, 0.24);
+
+  /* Text */
+  --text:          #000000;
+  --text-2:        #5E5E62;                     /* secondary text and placeholders: 4.5:1+ everywhere */
+  --text-3:        rgba(60, 60, 67, 0.34);      /* disabled or decorative only (about 1.8:1): never labels, dates, placeholders */
+
+  /* Lines */
+  --separator:     rgba(60, 60, 67, 0.18);
+  --separator-strong: rgba(60, 60, 67, 0.32);
+  --control-edge:  #7C7C80;                     /* checkbox rings, input outlines, drag handles: 3:1+ (WCAG 1.4.11) */
+  --silver:        #C7C7CC;
+  --silver-2:      #D1D1D6;
+  --silver-3:      #E5E5EA;
+
+  /* Tint: the monochrome accent (Apple's "tint color").
+     Named --tint, not --accent, so it never collides with shadcn/ui's --accent (a hover fill). */
+  --tint:          #000000;
+  --tint-hover:    #2C2C2E;
+  --on-tint:       #FFFFFF;
+
+  /* Glass */
+  --glass-rgb:     255 255 255;
+  --glass-alpha:   0.62;           /* the Glass slider drives it: light 0.38 clear … 0.94 tinted */
+  --glass-thick-alpha: calc(var(--glass-alpha) + 0.16);
+  --glass-blur:    18px;
+  --glass-saturate: 140%;
+  --glass-edge:    rgba(0, 0, 0, 0.10);         /* darkened outer hairline */
+  --glass-shine:   rgba(255, 255, 255, 0.95);   /* top specular line */
+  --glass-shine-2: rgba(255, 255, 255, 0.35);   /* bottom return */
+  --glass-rim-light: rgba(255, 255, 255, 0.60); /* inner glint all around the rim */
+  --glass-depth:   rgba(0, 0, 0, 0.08);         /* shade inside the bottom edge: reads as thickness */
+  --sheen:         0.50;                        /* diagonal specular sheen from the top-left */
+  --prism:         0.22;           /* rim rainbow strength */
+  --lens-rest:     rgba(0, 0, 0, 0.07);        /* tab bar selection at rest */
+  --lens-glass:    rgba(255, 255, 255, 0.20);  /* tab bar selection as a lens */
+  --spot:          rgba(255, 255, 255, 0.55);  /* pointer-following glare */
+  --grab-glint:    0.95;                       /* highlight on a grabbed card */
+
+  /* Elevation (neutral shadows only) */
+  --shadow-card:   0 0.5px 0 rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-card-hover: 0 1px 0 rgba(0,0,0,0.04), 0 6px 16px rgba(0,0,0,0.10);
+  --shadow-lift:   0 2px 4px rgba(0,0,0,0.06), 0 18px 40px rgba(0,0,0,0.18);
+  --shadow-glass:  0 8px 28px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.06);
+  --scrim:         rgba(0, 0, 0, 0.22);
+
+  /* Type: system stack only, no webfont. SF Pro on Apple, Segoe UI Variable on Windows, Roboto on Android. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --fs-large: 28px;  --lh-large: 34px;
+  --fs-title: 22px;  --lh-title: 28px;
+  --fs-head:  15px;  --lh-head:  20px;
+  --fs-body:  15px;  --lh-body:  21px;
+  --fs-sub:   13px;  --lh-sub:   18px;
+  --fs-foot:  12px;  --lh-foot:  16px;
+  --fs-cap:   11px;  --lh-cap:   13px;
+
+  /* Shape */
+  --r-sheet: 28px;
+  --r-list:  20px;
+  --r-card:  12px;
+  --r-field: 12px;
+  --r-chip:  6px;
+  --r-pill:  999px;
+  --list-pad: 8px;   /* --r-list − --list-pad = --r-card (concentric) */
+
+  /* Space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+
+  /* Motion: springs sampled from damped-spring physics (stiffness/damping 400/30, 260/30, 300/24, mass 1) */
+  --spring-snappy: linear(0, 0.018, 0.065, 0.132, 0.212, 0.298, 0.386, 0.473, 0.555, 0.631, 0.7, 0.762, 0.815, 0.862, 0.901, 0.933, 0.959, 0.98, 0.996, 1.008, 1.017, 1.023, 1.026, 1.028, 1.028, 1.028, 1.026, 1.024, 1.022, 1.019, 1.017, 1.014, 1.012, 1.01, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1);
+  --spring-snappy-dur: 400ms;
+  --spring-smooth: linear(0, 0.013, 0.049, 0.098, 0.157, 0.222, 0.288, 0.355, 0.42, 0.481, 0.539, 0.593, 0.643, 0.687, 0.728, 0.764, 0.797, 0.825, 0.851, 0.873, 0.892, 0.909, 0.923, 0.936, 0.946, 0.955, 0.963, 0.97, 0.975, 0.98, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+  --spring-smooth-dur: 430ms;
+  --spring-settle: linear(0, 0.051, 0.172, 0.325, 0.483, 0.63, 0.756, 0.857, 0.933, 0.986, 1.02, 1.04, 1.048, 1.048, 1.044, 1.037, 1.03, 1.022, 1.015, 1.01, 1.005, 1.002, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 1);
+  --spring-settle-dur: 600ms;
+  --ease-fade: cubic-bezier(0.2, 0, 0, 1);
+  --fade-dur: 180ms;
+}
+
+/* Dark: follows the OS unless the page forces light. Keep this block and the forced-dark block identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas:       #000000;
+    --canvas-image: radial-gradient(120% 80% at 15% 0%, #2A2A2E 0%, rgba(42,42,46,0) 60%),
+                    radial-gradient(90% 70% at 100% 100%, #1A1A1D 0%, rgba(26,26,29,0) 60%),
+                    linear-gradient(180deg, #0A0A0B 0%, #000000 100%);
+    --list:         #1C1C1E;
+    --card:         #2C2C2E;
+    --card-hover:   #323234;
+    --card-grab:    #343437;
+    --field:        rgba(118, 118, 128, 0.24);
+    --fill:         rgba(120, 120, 128, 0.32);
+    --fill-2:       rgba(120, 120, 128, 0.44);
+    --text:         #FFFFFF;
+    --text-2:       rgba(235, 235, 245, 0.62);
+    --text-3:       rgba(235, 235, 245, 0.32);
+    --separator:    rgba(84, 84, 88, 0.50);
+    --separator-strong: rgba(120, 120, 128, 0.60);
+    --control-edge: #8E8E93;
+    --silver:       #48484A;
+    --silver-2:     #3A3A3C;
+    --silver-3:     #2C2C2E;
+    --tint:         #FFFFFF;
+    --tint-hover:   #E5E5EA;
+    --on-tint:      #000000;
+    --glass-rgb:    30 30 32;
+    --glass-alpha:  0.56;
+    --glass-edge:   rgba(0, 0, 0, 0.55);
+    --glass-shine:  rgba(255, 255, 255, 0.30);
+    --glass-shine-2: rgba(255, 255, 255, 0.08);
+    --glass-rim-light: rgba(255, 255, 255, 0.12);
+    --glass-depth:  rgba(0, 0, 0, 0.35);
+    --sheen:        0.12;
+    --prism:        0.38;
+    --lens-rest:    rgba(255, 255, 255, 0.12);
+    --lens-glass:   rgba(255, 255, 255, 0.10);
+    --spot:         rgba(255, 255, 255, 0.10);
+    --grab-glint:   0.16;
+    --shadow-card:  0 0 0 0.5px rgba(255,255,255,0.04), 0 1px 3px rgba(0,0,0,0.5);
+    --shadow-card-hover: 0 0 0 0.5px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.55);
+    --shadow-lift:  0 2px 6px rgba(0,0,0,0.5), 0 22px 48px rgba(0,0,0,0.6);
+    --shadow-glass: 0 10px 32px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.4);
+    --scrim:        rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Forced dark (in-app theme toggle), and dark islands: class="theme-dark" on any element (a dark sidebar in a
+   light app) re-declares the dark tokens for that subtree. Same values as above. */
+:root[data-theme="dark"], .theme-dark {
+  color-scheme: dark;
+  color: var(--text);
+  --canvas:       #000000;
+  --canvas-image: radial-gradient(120% 80% at 15% 0%, #2A2A2E 0%, rgba(42,42,46,0) 60%),
+                  radial-gradient(90% 70% at 100% 100%, #1A1A1D 0%, rgba(26,26,29,0) 60%),
+                  linear-gradient(180deg, #0A0A0B 0%, #000000 100%);
+  --list:         #1C1C1E;
+  --card:         #2C2C2E;
+  --card-hover:   #323234;
+  --card-grab:    #343437;
+  --field:        rgba(118, 118, 128, 0.24);
+  --fill:         rgba(120, 120, 128, 0.32);
+  --fill-2:       rgba(120, 120, 128, 0.44);
+  --text:         #FFFFFF;
+  --text-2:       rgba(235, 235, 245, 0.62);
+  --text-3:       rgba(235, 235, 245, 0.32);
+  --separator:    rgba(84, 84, 88, 0.50);
+  --separator-strong: rgba(120, 120, 128, 0.60);
+  --control-edge: #8E8E93;
+  --silver:       #48484A;
+  --silver-2:     #3A3A3C;
+  --silver-3:     #2C2C2E;
+  --tint:         #FFFFFF;
+  --tint-hover:   #E5E5EA;
+  --on-tint:      #000000;
+  --glass-rgb:    30 30 32;
+  --glass-alpha:  0.56;
+  --glass-thick-alpha: calc(var(--glass-alpha) + 0.16);   /* recomputed here so islands use their own alpha */
+  --glass-edge:   rgba(0, 0, 0, 0.55);
+  --glass-shine:  rgba(255, 255, 255, 0.30);
+  --glass-shine-2: rgba(255, 255, 255, 0.08);
+  --glass-rim-light: rgba(255, 255, 255, 0.12);
+  --glass-depth:  rgba(0, 0, 0, 0.35);
+  --sheen:        0.12;
+  --prism:        0.38;
+  --lens-rest:    rgba(255, 255, 255, 0.12);
+  --lens-glass:   rgba(255, 255, 255, 0.10);
+  --spot:         rgba(255, 255, 255, 0.10);
+  --grab-glint:   0.16;
+  --shadow-card:  0 0 0 0.5px rgba(255,255,255,0.04), 0 1px 3px rgba(0,0,0,0.5);
+  --shadow-card-hover: 0 0 0 0.5px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.55);
+  --shadow-lift:  0 2px 6px rgba(0,0,0,0.5), 0 22px 48px rgba(0,0,0,0.6);
+  --shadow-glass: 0 10px 32px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.4);
+  --scrim:        rgba(0, 0, 0, 0.45);
+}
+
+/* Accessibility preferences. The selector list mirrors the theme selectors so these blocks win in light,
+   system dark, forced dark and dark islands alike (a bare :root would lose to the dark blocks on specificity).
+   Inline styles beat all of this: a Glass slider must not write --glass-alpha/--prism while these match,
+   and edge refraction must not be enabled (refraction.md checks both). */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"], .theme-dark {
+    --glass-alpha: 0.94; --prism: 0; --glass-blur: 8px; --sheen: 0;
+  }
+}
+@media (prefers-contrast: more) {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"], .theme-dark {
+    --separator: var(--separator-strong);
+    --text-2: color-mix(in srgb, var(--text) 82%, transparent);
+    --glass-alpha: 0.9;
+    --prism: 0;
+    --sheen: 0;
+  }
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  background: var(--canvas);
+  background-image: var(--canvas-image);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Liquid Glass material ----------
+   backdrop-filter (like filter and transform) makes a .glass element the containing block for position:fixed
+   descendants. Never nest menus, popovers, sheets or toasts inside a .glass element: render them as siblings,
+   in a portal, or in the top layer (popover, <dialog>). */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: rgb(var(--glass-rgb) / var(--glass-alpha));
+  /* var(--refract,) is empty unless edge refraction is on (Chromium, refraction.md) */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: var(--refract,) blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    0 0 0 0.5px var(--glass-edge),            /* darkened outer hairline */
+    inset 0 1px 0 var(--glass-shine),         /* top specular line */
+    inset 0 -1px 0 var(--glass-shine-2),      /* soft bottom return */
+    inset 0 0 0 0.5px var(--glass-rim-light), /* rim glint all around */
+    inset 0 -10px 18px -14px var(--glass-depth), /* thickness: shade inside the bottom edge */
+    var(--shadow-glass);                      /* lift */
+}
+.glass--thick { background: rgb(var(--glass-rgb) / min(var(--glass-thick-alpha), 0.96)); }
+
+/* Prismatic rim: the only hue in the system. `.rim` borrows it for floating content (a grabbed card).
+   The --prism-angle transition lives here on the pseudo-element, so it never overrides a component's own
+   `transition` (a .glass rule with `transition` would silently cancel button and header transitions). */
+.rim { position: relative; isolation: isolate; }
+.glass::before, .rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: conic-gradient(from var(--prism-angle),
+    transparent 0deg 95deg,
+    rgba(255,130,130,.65) 110deg, rgba(255,225,140,.65) 125deg,
+    rgba(140,240,200,.65) 140deg, rgba(130,180,255,.65) 155deg,
+    rgba(200,150,255,.65) 168deg,
+    transparent 180deg 275deg,
+    rgba(255,130,130,.65) 290deg, rgba(255,225,140,.65) 305deg,
+    rgba(140,240,200,.65) 320deg, rgba(130,180,255,.65) 335deg,
+    rgba(200,150,255,.65) 348deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--prism);
+  pointer-events: none;
+  transition: opacity var(--fade-dur) var(--ease-fade), --prism-angle 900ms var(--spring-smooth);
+}
+
+/* Sheen and pointer glare: a diagonal specular sweep that is always there, plus a soft glare that follows the
+   pointer while hovered or pressed (JS sets --spot-x/--spot-y; motion.md §7). Sits under the rim (z -2). */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(160px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      color-mix(in srgb, var(--spot) calc(var(--spot-on) * 100%), transparent), transparent 70%),
+    linear-gradient(165deg, rgb(255 255 255 / var(--sheen)) 0%, rgb(255 255 255 / 0) 45%);
+  transition: --spot-on 300ms var(--ease-fade);
+}
+@media (hover: hover) { .glass:hover { --spot-on: 1; } }
+.glass.is-pressing { --spot-on: 1; }
+
+/* Edge refraction (Chromium only, enabled by JS in refraction.md): the backdrop bends at the rim like real
+   glass. Lower blur so the bending reads; the real chromatic aberration replaces most of the drawn rim. */
+.glass--refract { --glass-blur: 6px; --glass-saturate: 165%; }
+.glass--refract::before { opacity: calc(var(--prism) * 0.6); }
+
+/* Fallback when backdrop-filter is unavailable: go nearly opaque */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(var(--glass-rgb) / 0.95); }
+}
+
+/* Reduced motion: movement becomes short fades. Transform transitions are switched off here, so
+   `transitionend` never fires for them: JS that waits on it needs an immediate path and a timeout. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--fade-dur) !important;
+    transition-property: opacity, background-color, color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+}

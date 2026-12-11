@@ -1,6 +1,6 @@
 ---
 name: observability-and-monitoring
-description: Use this skill to make a running application or service observable — to answer "is it down, why, and for whom." Trigger it on "add logging", "set up structured logs", "set up Sentry / error tracking", "why is prod slow / failing", "we're flying blind", "add tracing / OpenTelemetry", "add metrics / dashboards", "set up alerts / on-call / PagerDuty", "define an SLO / error budget", "instrument this endpoint / job", "add request IDs", "capture Core Web Vitals / RUM / session replay", or any request to see what a deployed app is doing in production. Covers the three pillars — logs, metrics, traces — plus error tracking and frontend RUM, for web apps, APIs, and background jobs (Next.js 15 / Node / edge / serverless, Vercel-first but stack-aware). Cardinal rule: instrument only for questions you will actually ask, and every alert must be actionable or deleted. This skill does NOT cover ML/model monitoring (prediction logging, feature/label drift, model quality) — that is a different concern; hand off to `17-observability`. It also does not fix performance (hand deep CWV / latency work to `performance-optimization`) or audit log-injection vulns (that is `security-and-hardening`); it decides what telemetry to emit and how.
+description: Make a running application or service observable — answer "is it down, why, and for whom." Trigger on add logging, set up structured logs, set up Sentry / error tracking, why is prod slow / failing, we're flying blind, add tracing / OpenTelemetry, add metrics / dashboards, set up alerts / on-call / PagerDuty, define an SLO / error budget, instrument this endpoint / job, add request IDs, capture Core Web Vitals / RUM / session replay. Covers the three pillars — logs, metrics, traces — plus error tracking and frontend RUM for web apps, APIs, and background jobs.
 ---
 
 # Observability and Monitoring
@@ -11,7 +11,7 @@ Makes a deployed app answer three questions fast: **is it down, why, and for who
 
 **Second rule — telemetry must never leak PII or secrets.** Logs, spans, breadcrumbs, and session replays are a data-exfiltration surface. Redaction is mandatory and belongs at the emit layer, not "later." Tokens, passwords, auth headers, card/PII fields get scrubbed before they leave the process. This is a SECURE concern — pair with `security-and-hardening` and `env-secrets-manager`.
 
-This skill is application/service telemetry only. **ML model monitoring (drift, prediction logging, model quality) is a different skill — `17-observability`.** Do not overlap; hand it off.
+This skill is application/service telemetry only. **ML/model monitoring (drift, prediction logging, model quality) is a different concern — use a dedicated ML/LLM-observability tool.** Do not overlap; hand it off.
 
 ---
 
@@ -42,8 +42,8 @@ Dispatch on the request and the state of the app:
 - "add metrics / dashboards / alerts / SLO / on-call" → **METRICS** (`references/metrics-slos-alerts.md`)
 - "Core Web Vitals in the field / client errors / session replay" → **FRONTEND** (`references/frontend-observability.md`)
 - "we're flying blind / set up monitoring from scratch" → **ASSESS**, then the pillars in order
-- a live incident happening right now → this skill sets up the signal; hand the *investigation* to `systematic-debugging` / `debugging-and-error-recovery` and the `l3-support` agent
-- "model is drifting / log predictions / monitor accuracy" → **not this skill** → `17-observability`
+- a live incident happening right now → this skill sets up the signal; hand the *investigation* to root-cause debugging (the debugging skill) and whoever owns prod incident response
+- "model is drifting / log predictions / monitor accuracy" → **not this skill** → use a dedicated ML/LLM-observability tool
 
 ---
 
@@ -71,6 +71,10 @@ Read `references/logging.md`. Structured JSON from line one (Pino on Node), a di
 
 Read `references/error-tracking-and-tracing.md`. **Sentry for Next.js** wired on all three runtimes (client, server, edge), with release tracking + source map upload so stack traces are readable, and PII scrubbing (`sendDefaultPii: false`, `beforeSend` redaction). **OpenTelemetry** for spans and context propagation — the standard, vendor-neutral, so you are not locked to one backend. Distributed tracing must survive the hops that matter: HTTP → server action → DB query → enqueued job. Sample smartly (head vs tail; keep 100% of errors, sample the boring 200s). A good span is named for an operation, carries a few high-cardinality attributes, and does not log a secret in its tags.
 
+### Debugging with telemetry
+
+On a production-only bug you can't reproduce locally, let the telemetry localize it before you theorize: find the failing event in the error tracker, copy its correlation/trace ID, open that trace, and read the span timings to see which hop actually failed or blew its budget (the slow DB query, the timed-out downstream call, the retry storm). That narrows a vague "prod is slow/broken" to a specific span — feed that concrete lead into root-cause debugging rather than guessing.
+
 ---
 
 ## Section 4 — METRICS / SLOs / ALERTS
@@ -93,18 +97,17 @@ Telemetry that doesn't fire is worse than none — it gives false confidence. Be
 
 ## Orchestration
 
-This skill owns *what telemetry to emit and how*; it delegates execution. Route selection through **`decider`** (this repo's standard router — pass it the situation, stage, and tasks; it returns the picks), and slot into the house pipeline `PLAN → EXECUTE → [SECURE/A11Y/PERF] → REVIEW → TEST → VERIFY`. This skill is the natural companion to the **PERF gate (`performance-optimization`)** — observability *finds* the slow path, PERF *fixes* it — and to **`shipping-and-launch`**, which needs monitoring + rollback readiness in place before go-live.
+This skill owns *what telemetry to emit and how*; it delegates execution. **The names below are local playbooks/agents; in other environments apply the equivalent practice inline.** Select the next practice by matching the situation, stage, and tasks (a router does this where one exists), then work the phases in order — plan, implement, a security pass, review, test, verify. This skill is the natural companion to the **performance pass** — observability *finds* the slow path, performance work *fixes* it — and to launch readiness, which needs monitoring + rollback in place before go-live.
 
-- Skill selection / routing → **`decider`**
-- **SECURE**: logs/traces/replays must redact PII & secrets → **`security-and-hardening`** + **`env-secrets-manager`** (DSN and API keys are secrets)
-- Slow path found via a trace → **`performance-optimization`** (the PERF gate owns the fix)
-- Pre-launch monitoring + rollback wiring → **`shipping-and-launch`**; alerts/dashboards in CI → **`ci-cd-and-automation`**
-- A live incident to investigate → **`systematic-debugging`** (root-cause) / **`debugging-and-error-recovery`** (triage) and the **`l3-support`** agent (owns prod monitoring + postmortem); infra/IaC telemetry review → the **`infra-reviewer`** agent; a security-relevant log event or breach signal → the **`cybersec-blue-team`** agent
-- Designing the log/metric/event *schema* as a contract → **`api-and-interface-design`**; recording the SLO/alerting decision → **`documentation-and-adrs`**
-- Verifying it fires → **`verify`** / **`qa-tester`** / **`browser-testing-with-devtools`**
-- **ML model monitoring (drift, prediction logging) → `17-observability`** (out of scope here)
+- **SECURE**: logs/traces/replays must redact PII & secrets → the security-and-hardening + env-secrets-manager playbooks (DSN and API keys are secrets)
+- Slow path found via a trace → the performance-optimization playbook (it owns the fix)
+- Pre-launch monitoring + rollback wiring → the shipping-and-launch playbook; alerts/dashboards in CI → the ci-cd-and-automation playbook
+- A live incident to investigate → root-cause debugging (the debugging skill, `triage.md` for triage), owned by whoever runs prod monitoring + the postmortem; infra/IaC telemetry review → an infrastructure reviewer; a security-relevant log event or breach signal → a blue-team / detection reviewer
+- Designing the log/metric/event *schema* as a contract → the `backend` (`api-design.md`) file; recording the SLO/alerting decision → the documentation-and-adrs playbook
+- Verifying it fires → exercise it end-to-end (the verify / qa-tester playbooks) and drive the browser with a DevTools harness to confirm RUM beacons send
+- **ML/model monitoring (drift, prediction logging) → a dedicated ML/LLM-observability tool** (out of scope here)
 
-Read a chosen skill's own SKILL.md before running it.
+Read a chosen playbook before running it.
 
 ---
 
@@ -123,8 +126,7 @@ Read a chosen skill's own SKILL.md before running it.
 - **Correlate across pillars.** One request ID / trace ID links a log line, a span, and a frontend error. Uncorrelated pillars are three dead ends.
 - **Cardinality and cost are real.** High-cardinality labels explode metric bills; sample the boring, keep the errors.
 - **Verify it fires.** Untested telemetry is false confidence — trigger it and watch it land.
-- **Stay in scope.** App/service telemetry here; model monitoring → `17-observability`; the perf *fix* → `performance-optimization`.
-- **Match the user's language** (Russian, Uzbek, English).
+- **Stay in scope.** App/service telemetry here; ML/model monitoring → a dedicated ML/LLM-observability tool; the perf *fix* → the performance-optimization playbook.
 - **Web-first, stack-aware.** Defaults tuned to Next.js 15 App Router + RSC + Vercel; Node services, edge runtime, and serverless cold-start caveats handled per-section.
 
 ---
@@ -132,7 +134,7 @@ Read a chosen skill's own SKILL.md before running it.
 ## Worked examples (abbreviated)
 
 **"Prod throws 500s at night and we have no idea why — we're flying blind."**
-ROUTE → ASSESS: only `console.log`, no error tracker, no request ID. The unanswerable question is "which user, which route, what was slow." Build in order: LOGS (Pino + `AsyncLocalStorage` request ID + redaction) so requests are greppable → ERRORS (Sentry on server+edge+client, releases+source maps) so the throw has a readable stack → one RED dashboard + a single symptom alert on 5xx rate with a runbook. VERIFY by triggering a test error. Hand the actual root-cause dig to `systematic-debugging`.
+ROUTE → ASSESS: only `console.log`, no error tracker, no request ID. The unanswerable question is "which user, which route, what was slow." Build in order: LOGS (Pino + `AsyncLocalStorage` request ID + redaction) so requests are greppable → ERRORS (Sentry on server+edge+client, releases+source maps) so the throw has a readable stack → one RED dashboard + a single symptom alert on 5xx rate with a runbook. VERIFY by triggering a test error. Hand the actual root-cause dig to `debugging`.
 
 **"Add an SLO and stop the alert spam."**
 ROUTE → METRICS. Define the SLI (successful requests < 500ms / total), set a 99.5% SLO with a 30-day error budget, replace the twelve cause-based CPU/memory alerts with two symptom alerts (fast-burn and slow-burn on budget), each with an owner and runbook. Delete the rest. Record the decision via `documentation-and-adrs`.

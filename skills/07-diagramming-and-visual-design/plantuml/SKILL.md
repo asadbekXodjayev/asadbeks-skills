@@ -1,6 +1,11 @@
+---
+name: plantuml
+description: Create and convert PlantUML diagrams across 19 diagram types (sequence, class, activity, state, component, ER, Gantt, mindmap, and more). Use when the user asks for a PlantUML diagram or PlantUML-to-image conversion.
+---
+
 # PlantUML Diagram Generation and Conversion Skill
 
-This comprehensive skill documentation describes Claude Code's capabilities for creating and converting PlantUML diagrams across 19 different diagram types.
+This skill covers creating and converting PlantUML diagrams across 19 different diagram types.
 
 ## Core Capabilities
 

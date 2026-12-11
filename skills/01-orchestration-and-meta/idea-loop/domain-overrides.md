@@ -1,5 +1,7 @@
 # Domain Overrides
 
+Contents: Landing Pages/Marketing · Three.js/WebGL/3D · Mobile (Flutter) · Go/Gin Backend APIs · React/Next.js Web Apps · Dashboards/Data Apps · Complex Multi-Domain Apps
+
 When the loop detects a specific domain from the seed, these overrides apply on top of the default phase flow.
 
 ---
@@ -9,9 +11,9 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 **Detected by:** "landing page", "promo site", "marketing site", "hero", "conversion"
 
 **Skills activated:**
-- `frontend-ui-engineering` — layout, component patterns, responsive design
+- `frontend` — layout, component patterns, responsive design
 - `frontend-design` — typography, color direction, visual hierarchy (distinctive, no AI-slop)
-- `framer-motion` — scroll reveals, section transitions
+- `frontend` — scroll reveals, section transitions
 - `generate-image` — real hero/section imagery (never placeholder boxes)
 - `a11y-audit` — accessibility pass before QA
 
@@ -42,7 +44,7 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 
 **Skills activated:**
 - `threejs` — MUST read SKILL.md before any 3D code
-- `frontend-ui-engineering` — 2D overlay UI elements
+- `frontend` — 2D overlay UI elements
 - `frontend-design` — color palette, typography for 2D elements
 - `performance-optimization` — hold the 60fps target
 
@@ -77,8 +79,8 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 - `flutter` — Flutter/Dart implementation patterns
 - `flutter-tester` — widget + integration tests
 - `swiftui-pro` — if the target is native iOS/macOS instead of Flutter
-- `frontend-ui-engineering` — mobile UX patterns, navigation, component design
-- `sys-design` + `api-and-interface-design` — if backend API needed
+- `frontend` — mobile UX patterns, navigation, component design
+- `sys-design` + `backend` (`api-design.md`) — if backend API needed
 
 **Build constraints:**
 - Use Flutter null safety throughout
@@ -96,9 +98,9 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 
 **Skills activated:**
 - `sys-design` — service boundaries, architecture graphs
-- `api-and-interface-design` — route + request/response contracts
+- `backend` (`api-design.md`) — route + request/response contracts
 - `documentation-and-adrs` — tech decisions (DB, auth, caching) recorded as ADRs
-- `database-schema-designer` — PostgreSQL schema, migrations, indexes
+- `backend` (`database.md`) — PostgreSQL schema, migrations, indexes
 - `security-and-hardening` + `env-secrets-manager` — auth, secrets, input validation
 
 **Build constraints:**
@@ -124,13 +126,13 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 **Detected by:** "react", "next.js", "nextjs", "web app", "dashboard", "SaaS"
 
 **Skills activated:**
-- `frontend-ui-engineering` — component patterns, layout, dark mode
+- `frontend` — component patterns, layout, dark mode
 - `frontend-design` — typography, color system
-- `framer-motion` — micro-interactions, transitions
-- `zustand` — client global state
-- `api-communication` — typed HTTP layer + TanStack Query
-- `database-schema-designer` + `api-and-interface-design` — if full-stack
-- `stripe-integration-expert` — if SaaS has billing
+- `frontend` — micro-interactions, transitions
+- `frontend` — client global state
+- `frontend` — typed HTTP layer + TanStack Query
+- `backend` (api-design.md, database.md) — if full-stack
+- `backend` (`payments-stripe.md`) — if SaaS has billing
 
 **Build constraints:**
 - TypeScript always
@@ -147,7 +149,7 @@ When the loop detects a specific domain from the seed, these overrides apply on 
 **Detected by:** "dashboard", "analytics", "P&L", "reporting", "KPI"
 
 **Skills activated:**
-- `frontend-ui-engineering` — dashboard layout, KPI card patterns
+- `frontend` — dashboard layout, KPI card patterns
 - `infographics` — chart/visual composition for web dashboards
 - `scientific-visualization` / `matplotlib` / `seaborn` — if Python charts needed
 - `statistical-analysis` — if the data needs real aggregation/stats first

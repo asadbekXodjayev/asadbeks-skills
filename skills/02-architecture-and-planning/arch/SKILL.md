@@ -112,7 +112,7 @@ Arch is the conductor, not the whole orchestra. It owns the plan and the structu
 - Behavior baseline + per-step verification → **`qa-tester`** (full pass) or **`verify`** (quick confirm one change works)
 - What to characterize / test strategy → **`test-driven-development`** (design the characterization tests) or **`qa-automation-engineer`** (standing test architecture)
 - Per-step structural sanity → **`code-review`**; quality-only cleanup → **`simplify`**
-- A migration step that fails VERIFY for a non-obvious reason → **`systematic-debugging`** (root-cause first), or **`debugging-and-error-recovery`** for triage
+- A migration step that fails VERIFY for a non-obvious reason → **`debugging`** (root-cause first; `triage.md` for triage)
 - Writing the ADR / decision record → **`documentation-and-adrs`**
 - Visualizing the resulting structure → **`sys-design`** (generates the architecture graph suite from the codebase — offer it after BLUEPRINT and after every EVOLVE so the new structure is documented visually)
 
@@ -140,7 +140,7 @@ Read `references/ledger-and-adr.md`. Arch maintains `ARCHITECTURE.md` at the rep
 - **Never break the running app.** Structural change on a live app = verified migration, reversible steps, test baseline. No big-bang.
 - **Enforce, don't advise.** Emit lint/CI config so the structure holds after arch leaves.
 - **Evidence, not opinion.** Back flags with tooling output; cite the file or folder.
-- **Delegate execution.** Arch plans and structures; `decider` routes; `qa-tester`/`code-review`/`systematic-debugging` execute; `sys-design` visualizes the result.
+- **Delegate execution.** Arch plans and structures; `decider` routes; `qa-tester`/`code-review`/`debugging` execute; `sys-design` visualizes the result.
 - **Match the user's language** (Russian, Uzbek, English).
 - **Web-first, stack-aware.** Defaults tuned to Next.js 15 App Router + React Server Components + shadcn/ui (the repo's house stack); Flutter, Go, and others handled via the ladder's per-stack guidance and their own dependency tooling (see `references/assessment.md`).
 

@@ -1,3 +1,8 @@
+---
+name: flutter-tester
+description: Flutter test engineering across layers: widget tests, integration tests, repository/DAO mocking, and isolation strategy. Use when writing or reviewing Flutter tests or setting up a Flutter testing architecture.
+---
+
 # Flutter Tester Guide
 
 ## Key Testing Layers

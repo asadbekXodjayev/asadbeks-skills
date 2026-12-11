@@ -10,13 +10,13 @@ Each entry: `skill-name` — when to pick it.
 Decider's pipeline is `PLAN → EXECUTE → [SECURE/A11Y/PERF] → REVIEW → TEST → VERIFY`. Which skills fill each role:
 
 - **PLAN** — `thinker` (full scoping/spec) · `writing-plans` / `executing-plans` (plan already exists)
-- **EXECUTE** — the domain skill(s): `frontend-ui-engineering`, `zustand`, `framer-motion`, `api-communication`, `api-and-interface-design`, `backend-engineering`, `auth-and-authorization`, `ai-app-engineering`, `localization`, `database-schema-designer`, `stripe-integration-expert`, `containerization-and-iac` (packaging/deploy), `observability-and-monitoring` (telemetry), `systematic-debugging` / `debugging-and-error-recovery` (for bugs), etc.
-- **SECURE** *(gate)* — `security-and-hardening` (new code) · `cybersec-web-security` (auditing existing code) · `env-secrets-manager` / `tob-*` (secrets / supply chain)
+- **EXECUTE** — the domain skill(s): `frontend`, `backend`, `containerization-and-iac` (packaging/deploy), `observability-and-monitoring` (telemetry), `debugging` (for bugs), etc.
+- **SECURE** *(gate)* — `security-and-hardening` (new code) · `security-audit` (`web-pentest.md`) (auditing existing code) · `env-secrets-manager` / `tob-*` (secrets / supply chain)
 - **A11Y** *(gate)* — `a11y-audit`
 - **PERF** *(gate)* — `performance-optimization` (+ `browser-testing-with-devtools` to measure)
-- **REVIEW** *(always)* — `code-review` (bug + cleanup hunt) · `simplify` (cleanup-only) · `doubt-driven-development` (high-stakes adversarial check before REVIEW)
+- **REVIEW** *(always)* — `code-review` (bug + cleanup hunt) · `simplify` (cleanup-only) · `code-review` (`doubt-driven.md`) (high-stakes adversarial check before REVIEW)
 - **TEST** *(always)* — `test-driven-development` · `qa-tester` · `qa-automation-engineer` (suite handoff)
-- **VERIFY** *(always)* — `verify` · `run` · `verification-before-completion`
+- **VERIFY** *(always)* — `verify` · `run` · `code-review` (`verify.md`)
 
 REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; SECURE/A11Y/PERF are mandatory only when the surface matches.
 
@@ -25,7 +25,8 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 ## Meta / Orchestration
 - `thinker` — raw idea needs developing, pressure-testing, or a Technical Spec before any build; full idea→spec→build pipeline
 - `decider` — meta-routing decision; use standalone when unsure which skill to invoke
-- `autoskill` — create a new custom skill from scratch
+- `autoskill` — passively detect repeated workflows (via screenpipe) and draft new skills for them
+- `skill-father` — create, update, audit or merge a skill by hand against the skill standard; also `writing-skills` / `writing-universal-skills` for the general authoring craft
 
 ---
 
@@ -34,6 +35,19 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 - `what-if-oracle` — stress-testing an idea through hypothetical scenarios and edge cases
 - `consciousness-council` — multi-perspective debate (simulates N distinct viewpoints)
 - `market-research-reports` — competitive landscape, market sizing, industry analysis
+
+---
+
+## Investing (route through `invest-desk`)
+Not a code task: no Role Ledger. Any request about researching, choosing, sizing or monitoring stocks or IPOs goes to `invest-desk`, which runs its own Desk Ledger and gates.
+- `invest-desk` — router for all investing work: names the task, runs the stages, enforces sourced numbers, red-flag and manipulation checks, bear case, skeptic review and the report lint
+- `market-data` — any price, filing, deal term or macro figure with its source; the citation rules; IPO calendar, SEC EDGAR, prices, halts and FRED scripts
+- `ipo-research` — IPO universe scan, screen to a shortlist, prospectus (S-1/F-1/424B4) red flags, lock-up and quiet-period dates, base rates
+- `stock-analysis` — fundamentals, peer set and multiples, bull and bear case, thesis record, earnings review for any listed company
+- `portfolio-risk` — split between established holdings and an IPO sleeve, position sizes and caps, stress test, sell rules, watchlist and journal
+- `macro-economics` — rates, credit, volatility, index trends and IPO-market temperature from dated sources; no forecasts
+- `manipulation-watch` — pump-and-dump, small-IPO ramp-and-dump, chat-group tips, dilution machines; timing around an IPO; latest regulator warnings
+- Agents (in `~/.claude/agents/`): `invest-scout` (universe), `invest-analyst` (one company card), `invest-skeptic` (cold review of a report)
 
 ---
 
@@ -154,6 +168,7 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 ---
 
 ## Visualization & Scientific Output
+- `dataviz-sop` — the SOP for ANY chart, graph, plot, dashboard, map or figure showing data: question → data type → form (data-to-viz / FT vocabulary) → integrity → design → titles → accessibility → critique; also reviewing someone's chart. Runs first; hands rendering to `dataviz`
 - `scientific-visualization` — publication-quality figures: matplotlib, plotly, seaborn, design
 - `scientific-schematics` — technical diagrams: model architectures, experimental setups
 - `scientific-slides` — slide decks for research talks (conference presentations)
@@ -180,52 +195,34 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 - `pdf` — PDF handling: read, merge, extract text, create, fill forms
 - `markitdown` — converting documents (PDF, DOCX, etc.) to clean Markdown
 - `pyzotero` — Zotero API: manage references, export citations, sync library
+- `voice-modes` — how Claude writes new text: teacher (explain), human (in the user's voice), researcher (claims with sources)
+- `humanizer` — score an existing English text for AI writing (likelihood %, AI-like share, flagged sentences with reasons) and rewrite it to read as human while keeping every fact; not a code task, no Role Ledger
 
 ---
 
 ## Security
-- `security-and-hardening` — writing NEW code securely (input validation, CORS, SSRF, secrets, LLM output trust, STRIDE); pair with cybersec-web-security for auditing existing code
+- `security-and-hardening` — writing NEW code securely (input validation, CORS, SSRF, secrets, LLM output trust, STRIDE); pair with `security-audit` (`web-pentest.md`) for auditing existing code
 - `env-secrets-manager` — secrets hygiene: leaked-secret detection, key rotation, pre-commit, GH Actions OIDC
-- `cybersec-web-security` — web vulnerabilities: XSS, SQLi, CSRF, SSRF, OWASP Top 10
-- `tob-audit-context` — security audit context: Trail of Bits methodology, scoping
-- `tob-static-analysis` — static analysis: CodeQL, Semgrep scans, SARIF, triage
-- `tob-semgrep` — writing custom Semgrep rules for code pattern detection
-- `tob-supply-chain` — supply chain security: dependency risks, SBOMs, typosquatting
-- `tob-second-opinion` — second opinion on a security finding before escalating
-- `cybersec-vuln-scanner` — vulnerability scanning, CVE analysis, patch prioritization
-- `cybersec-ad-acl` — Active Directory, ACL abuse, privilege escalation, BloodHound
-- `cybersec-android-malware` — Android APK analysis, malware reverse engineering
-- `cybersec-api-logs` — API gateway / access log forensics, anomaly detection
-- `cybersec-blue-team` — SOC, detection engineering, SIEM rules, defense hardening
-- `cybersec-incident-response` — IR: containment, forensics, timeline, postmortem
-- `cybersec-recon-osint` — OSINT, passive recon, threat intelligence, footprinting
+- `security-audit` — authorized security testing umbrella: `web-pentest.md` (OWASP web vulns), `audit-method.md` (context before hunting), `static-analysis.md` (CodeQL/Semgrep/SARIF + custom rules), `supply-chain.md` (dependency risk), `second-opinion.md` (cross-model review), `vuln-scanning.md` (CVE/CVSS), `ad-acl.md` (AD ACL abuse), `android-malware.md`, `api-log-forensics.md`, `blue-team.md` (hardening/detection), `incident-response.md`, `recon-osint.md`
+- `security-audit` (`recon-osint.md`) — OSINT, passive recon, threat intelligence, footprinting
 
 ---
 
 ## Mobile & Frontend
-- `flutter` — Flutter app development: widgets, state, navigation, platform channels
 - `flutter-tester` — Flutter testing: widget tests, integration tests, golden tests
 - `swiftui-pro` — SwiftUI: iOS/macOS UI, view composition, state, animations
-- `frontend-ui-engineering` — building production-quality UI components/layouts/state (the default for building UI)
-- `frontend-design` — aesthetic direction: typography, visual hierarchy, anti-AI-slop design (plugin: `frontend-design:frontend-design`; pair with frontend-ui-engineering)
-- `framer-motion` — Framer Motion / motion animations in React
+- `frontend` — umbrella for web UI: components, layout, design/style, Zustand, data fetching + auth tokens, Framer Motion, i18n (linked files: build, design, state-zustand, data-fetching, motion, i18n)
+- `frontend-design` — aesthetic direction: typography, visual hierarchy, anti-AI-slop design (plugin: `frontend-design:frontend-design`; pair with `frontend`)
+- `liquid-glass-mono` — monochrome iOS Liquid Glass design system: tokens, glass material (rim, sheen, Chromium edge refraction), components with grabbed/drop-target states, floating tab bar, spring motion, tested kanban starter; React/Next/Tailwind v3+v4/shadcn wiring (pair with `frontend`)
 - `threejs` — 3D / WebGL / WebGPU: Three.js, react-three-fiber, shaders, glTF, post-processing
-- `zustand` — Zustand state management: stores, middleware, persist, devtools
 - `a11y-audit` — WCAG 2.2 A/AA accessibility: scan, fix, verify, CI a11y
-- `localization` — i18n/L10n: translation workflows, locale files, RTL support
 
 ---
 
 ## Web / Full-stack Engineering
-- `api-and-interface-design` — designing APIs, endpoints, contracts, type boundaries between modules (the *contract*, not the implementation)
-- `api-communication` — client data layer: typed HTTP wrapper, TanStack Query, auth/refresh tokens, error/loading/empty states
-- `backend-engineering` — the server *implementation* behind a contract: Route Handlers vs Server Actions, thin-handler→service→repository layering, boundary validation (Zod), error taxonomy, background jobs/queues/cron, idempotency, webhook receivers. Owns server logic; routes contract→`api-and-interface-design`, schema→`database-schema-designer`, client→`api-communication`, auth→`auth-and-authorization`
-- `auth-and-authorization` — identity & access: provider choice (Auth.js v5 / Clerk / Supabase / Lucia / WorkOS), sessions vs JWT, refresh, RBAC/ABAC/multi-tenant, SSO/SAML/SCIM, passkeys/MFA, deny-by-default server-side authorization, auth hardening. SECURE gate always mandatory
-- `ai-app-engineering` — wiring an LLM feature into a web product: Vercel AI SDK, streaming UIs, provider plumbing/fallback, tool-calling loops, RAG at integration level, prompt-injection/cost/eval. Delegates deep technique to `15-rag`/`14-agents`/`16-prompt-engineering`/`12-inference-serving` and model specifics to `claude-api`. SECURE gate mandatory (untrusted model output)
+- `backend` — umbrella for the server side: surface/layering, validation + errors, jobs, webhooks, API contract (`api-design.md`), database (`database.md`), auth (`auth.md`), LLM features (`ai-features.md`), Stripe (`payments-stripe.md`)
 - `observability-and-monitoring` — application/service telemetry (logs, metrics, traces, error tracking, RUM) for web apps/APIs/jobs; SLOs & actionable alerts; PII/secret redaction at emit. NOT ML/model monitoring (that's `17-observability`); NOT the perf fix (that's `performance-optimization`)
-- `containerization-and-iac` — packaging & provisioning: Dockerfiles (Next.js standalone, multi-stage, non-root), docker-compose local parity, deploy-target choice (Vercel → container PaaS → managed containers → K8s), Terraform/Pulumi. Strong anti-premature-container/K8s bias; destructive infra changes gated by `doubt-driven-development`
-- `database-schema-designer` — ERDs, schema normalization, table relationships, migrations
-- `stripe-integration-expert` — Stripe/payments: subscriptions, webhooks, idempotency, proration, billing
+- `containerization-and-iac` — packaging & provisioning: Dockerfiles (Next.js standalone, multi-stage, non-root), docker-compose local parity, deploy-target choice (Vercel → container PaaS → managed containers → K8s), Terraform/Pulumi. Strong anti-premature-container/K8s bias; destructive infra changes gated by `code-review` (`doubt-driven.md`)
 - `feature-flags-architect` — feature flags: rollout, kill switch, flag debt/cleanup, gradual ramp
 - `env-secrets-manager` — .env / secrets hygiene: leak detection, rotation, pre-commit, OIDC
 - `mcp-server-builder` — building MCP servers (scaffold from OpenAPI, TS/Python templates, hardening)
@@ -241,9 +238,8 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 ---
 
 ## Development Workflow
-- `systematic-debugging` — structured debugging for reproducible bugs: reproduce → isolate → root cause → fix
-- `debugging-and-error-recovery` — triage of non-reproducible bugs, error-type tables, git bisect, untrusted-error-output safety
-- `doubt-driven-development` — adversarial fresh-context review of high-stakes/irreversible/security-sensitive decisions
+- `debugging` — root cause before fix: four phases, rules, plus `triage.md` (non-repro, flaky, CI-only, bisect, error-type tables), tracing, defense-in-depth, condition-based waiting
+- `code-review` (`doubt-driven.md`) — adversarial fresh-context review of high-stakes/irreversible/security-sensitive decisions
 - `test-driven-development` — TDD: red/green/refactor, test design, coverage
 - `qa-tester` — comprehensive QA: feature testing, edge cases, browser console, screenshots
 - `browser-testing-with-devtools` — live runtime inspection via Chrome DevTools MCP (DOM, console, network, perf)
@@ -253,13 +249,15 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 - `dispatching-parallel-agents` — spawning and coordinating parallel agent tasks
 - `executing-plans` — executing a written plan step-by-step with checkpoints
 - `writing-plans` — writing detailed technical implementation plans
-- `finishing-a-development-branch` — branch cleanup, squash, PR description, merge checklist
-- `receiving-code-review` — responding to code review comments, addressing feedback
-- `requesting-code-review` — writing good PR descriptions, highlighting risk areas
+- `code-review` (`finish-branch.md`) — branch cleanup, squash, PR description, merge checklist
+- `code-review` (`receiving.md`) — responding to code review comments, addressing feedback
+- `code-review` (`requesting.md`) — writing good PR descriptions, highlighting risk areas
 - `using-git-worktrees` — Git worktrees for parallel feature branches without stashing
 - `using-superpowers` — meta-skill: leveraging Claude's full capability set
-- `verification-before-completion` — checklist verification before marking a task done
+- `code-review` (`verify.md`) — checklist verification before marking a task done
 - `pi-agent` — Pi agent pattern: parallel investigation by multiple independent agents
+- `qa-automation-engineer` — orchestrates the QA skill bundle (TDD, qa-tester, a11y-audit, CI gates) for a whole testing setup
+- `writing-clean-code` — function/module-level readability: naming, control flow, duplication, error handling
 
 ---
 
@@ -278,7 +276,6 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 ## Productivity & Writing
 - `writing-skills` — general writing quality: clarity, structure, tone, editing
 - `scientific-writing` — academic paper prose: structure, rigor, methods/results sections
-- `localization` — i18n/L10n: translation workflows, locale files, RTL support
 - `documentation-and-adrs` — ADRs and decision/context docs for the codebase
 - `context-engineering` — project context + rules-file setup for better agent output
 
@@ -286,7 +283,6 @@ REVIEW → TEST → VERIFY are the mandatory closing trio for any code change; S
 
 ## Misc
 - `generate-image` — AI image generation via API
-- `dart` — Dart programming language (used with Flutter)
 
 ---
 

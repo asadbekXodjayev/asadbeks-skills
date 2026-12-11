@@ -5,12 +5,6 @@ description: "Manage environment-variable hygiene and secrets safety across loca
 
 # Env & Secrets Manager
 
-**Tier:** POWERFUL
-**Category:** Engineering
-**Domain:** Security / DevOps / Configuration Management
-
----
-
 ## Overview
 
 Manage environment-variable hygiene and secrets safety across local development and production workflows. This skill focuses on practical auditing, drift awareness, and rotation readiness.
@@ -36,12 +30,17 @@ Manage environment-variable hygiene and secrets safety across local development 
 
 ## Quick Start
 
+`env_auditor.py` ships alongside this skill as `scripts/env_auditor.py` — adjust the path to wherever the skill lives on your system. If the script isn't available, fall back to `gitleaks` or `detect-secrets` (see Pre-Commit Secret Detection below), which cover the same leak-detection job.
+
 ```bash
 # Scan a repository for likely secret leaks
 python3 scripts/env_auditor.py /path/to/repo
 
 # JSON output for CI pipelines
 python3 scripts/env_auditor.py /path/to/repo --json
+
+# No script on hand? Equivalent one-off scan with gitleaks:
+gitleaks detect --source /path/to/repo
 ```
 
 ---
@@ -105,7 +104,7 @@ Production applications should never read secrets from `.env` files or environme
 3. **Init container** — a Kubernetes init container fetches secrets before the main container starts.
 4. **CSI driver** — secrets mount as a filesystem volume via the Secrets Store CSI Driver.
 
-> **Cross-reference:** See `engineering/secrets-vault-manager` for production vault infrastructure patterns, HA deployment, and disaster recovery procedures.
+> **Cross-reference:** For production vault infrastructure — HA deployment and disaster recovery — consult your secret store provider's reference architecture (Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager); the security-and-hardening playbook covers the surrounding threat model.
 
 ---
 
@@ -192,7 +191,7 @@ regex = '''INTERNAL_TOKEN_[A-Za-z0-9]{32}'''
 secretGroup = 0
 ```
 
-- Install: `brew install gitleaks` or download from GitHub releases.
+- Install: `brew install gitleaks` (macOS); `scoop install gitleaks` or `winget install gitleaks` (Windows); `go install github.com/gitleaks/gitleaks/v8@latest` (any platform with Go); or download from GitHub releases.
 - Pre-commit hook: `gitleaks git --pre-commit --staged`
 - Baseline scanning: `gitleaks detect --source . --report-path gitleaks-report.json`
 - Manage false positives in `.gitleaksignore` (one fingerprint per line).
@@ -249,12 +248,9 @@ Knowing who accessed which secret and when is critical for incident investigatio
 
 ## Cross-References
 
-This skill covers env hygiene and secret detection. For deeper coverage of related domains, see:
+This skill covers env hygiene and secret detection. For deeper coverage of related domains, see these sibling playbooks:
 
-| Skill | Path | Relationship |
-|-------|------|-------------|
-| **Secrets Vault Manager** | `engineering/secrets-vault-manager` | Production vault infrastructure, HA deployment, DR |
-| **Senior SecOps** | `engineering/senior-secops` | Security operations perspective, incident response |
-| **CI/CD Pipeline Builder** | `engineering/ci-cd-pipeline-builder` | Pipeline architecture, secret injection patterns |
-| **Infrastructure as Code** | `engineering/infrastructure-as-code` | Terraform/Pulumi secret backend configuration |
-| **Container Orchestration** | `engineering/container-orchestration` | Kubernetes secret mounting, sealed secrets |
+| Skill | Relationship |
+|-------|-------------|
+| **security-and-hardening** | Threat modeling, input validation, and the broader secrets-in-code prevention patterns |
+| **ci-cd-and-automation** | Pipeline architecture and where secret-injection gates fit in the build/deploy flow |

@@ -1,3 +1,8 @@
+---
+name: draw-io
+description: Generate draw.io (diagrams.net) XML diagrams that pass strict structural and style validation. Use when the user asks for a draw.io diagram or diagrams.net XML.
+---
+
 # draw.io XML Generation Specification v2.0
 
 This specification establishes structural and stylistic requirements for AI-generated draw.io diagrams, enforced through 23 validation rules across six severity categories.

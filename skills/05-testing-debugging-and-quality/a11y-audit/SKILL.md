@@ -15,7 +15,7 @@ For every violation it finds, it provides the precise before/after code fix tail
 
 **What this skill does:**
 
-1. **Scans** your codebase for every WCAG 2.2 Level A and AA violation, categorized by severity (Critical, Major, Minor)
+1. **Scans** your codebase for every WCAG 2.2 Level A and AA violation, categorized by severity (Critical, Serious, Moderate)
 2. **Fixes** each violation with framework-specific before/after code patterns
 3. **Verifies** that fixes resolve the original violations and introduces no regressions
 4. **Reports** findings in a structured format suitable for developers, PMs, and compliance stakeholders
@@ -27,7 +27,7 @@ For every violation it finds, it provides the precise before/after code fix tail
 |---------|-------------|
 | **Full WCAG 2.2 Scan** | Checks all Level A and AA success criteria across your codebase |
 | **Framework Detection** | Auto-detects React, Next.js, Vue, Angular, Svelte, or plain HTML |
-| **Severity Classification** | Categorizes each violation as Critical, Major, or Minor |
+| **Severity Classification** | Categorizes each violation as Critical, Serious, or Moderate |
 | **Fix Code Generation** | Produces before/after code diffs for every issue |
 | **Color Contrast Checker** | Validates foreground/background pairs against AA and AAA ratios |
 | **Compliance Reporting** | Generates stakeholder reports with pass/fail summaries |
@@ -40,8 +40,8 @@ For every violation it finds, it provides the precise before/after code fix tail
 | Severity | Definition | Example | SLA |
 |----------|-----------|---------|-----|
 | **Critical** | Blocks access for entire user groups | Missing alt text, no keyboard access to navigation | Fix before release |
-| **Major** | Significant barrier that degrades experience | Insufficient color contrast, missing form labels | Fix within current sprint |
-| **Minor** | Usability issue that causes friction | Redundant ARIA roles, suboptimal heading hierarchy | Fix within next 2 sprints |
+| **Serious** | Significant barrier that degrades experience | Insufficient color contrast, missing form labels | Fix within current sprint |
+| **Moderate** | Usability issue that causes friction | Redundant ARIA roles, suboptimal heading hierarchy | Fix within next 2 sprints |
 
 ## Usage
 
@@ -54,39 +54,48 @@ python scripts/a11y_scanner.py /path/to/project
 # Scan with JSON output for tooling
 python scripts/a11y_scanner.py /path/to/project --json
 
-# Check color contrast for specific values
-python scripts/contrast_checker.py --fg "#777777" --bg "#ffffff"
+# Only critical + serious findings
+python scripts/a11y_scanner.py /path/to/project --severity critical,serious
 
-# Check contrast across a CSS/Tailwind file
-python scripts/contrast_checker.py --file /path/to/styles.css
+# Check color contrast for a foreground/background pair (positional args)
+python scripts/contrast_checker.py "#777777" "#ffffff"
+
+# Extract and check every color pair in a CSS file
+python scripts/contrast_checker.py --batch /path/to/styles.css
 ```
 
-### Slash Command
+### Audit Modes
 
-```
-/a11y-audit                    # Audit current project
-/a11y-audit --scope src/       # Audit specific directory
-/a11y-audit --fix              # Audit and auto-apply fixes
-/a11y-audit --report           # Generate stakeholder report
-/a11y-audit --ci               # Output CI-compatible results
-```
+Invoke the workflow in one of three modes (however your harness triggers skills):
+
+- **Full audit** — scan the whole project, then fix and verify.
+- **Scoped audit** — restrict the scan to a subtree by passing that path (e.g. `src/`) to the scanner.
+- **Fix mode** — apply the framework-specific before/after fixes for the findings, then re-scan to confirm.
 
 ### Three-Phase Workflow
 
 **Phase 1: Scan** -- Walk the source tree, detect framework, apply rule set.
 
 ```bash
-python scripts/a11y_scanner.py /path/to/project --format table
+python scripts/a11y_scanner.py /path/to/project
 ```
 
 **Phase 2: Fix** -- Apply framework-specific fixes for each violation.
 
 > See [references/framework-a11y-patterns.md](references/framework-a11y-patterns.md) for the complete fix patterns catalog.
 
-**Phase 3: Verify** -- Re-run the scanner to confirm fixes and check for regressions.
+**Phase 3: Verify** -- Re-run the scanner with `--json` before and after fixing, save both outputs, and diff the finding counts per `rule_id` to confirm fixes landed and no new violations appeared.
 
 ```bash
-python scripts/a11y_scanner.py /path/to/project --baseline audit-baseline.json
+# Capture a baseline before fixing
+python scripts/a11y_scanner.py /path/to/project --json > audit-before.json
+
+# ...apply fixes, then re-scan
+python scripts/a11y_scanner.py /path/to/project --json > audit-after.json
+
+# Compare finding counts per rule_id (counts should drop; nothing new should appear)
+diff <(jq -r '.findings[].rule_id' audit-before.json | sort | uniq -c) \
+     <(jq -r '.findings[].rule_id' audit-after.json  | sort | uniq -c)
 ```
 
 ## Example: React Component Audit
@@ -108,9 +117,9 @@ function ProductCard({ product }) {
 |---|------|----------|-------|
 | 1 | 1.1.1 | Critical | `<img>` missing `alt` attribute |
 | 2 | 2.1.1 | Critical | `<div onClick>` not keyboard accessible |
-| 3 | 1.4.3 | Major | Color `#aaa` on white fails contrast (2.32:1, needs 4.5:1) |
-| 4 | 1.4.3 | Major | Color `#999` on white fails contrast (2.85:1, needs 4.5:1) |
-| 5 | 4.1.2 | Major | Interactive element missing role and accessible name |
+| 3 | 1.4.3 | Serious | Color `#aaa` on white fails contrast (2.32:1, needs 4.5:1) |
+| 4 | 1.4.3 | Serious | Color `#999` on white fails contrast (2.85:1, needs 4.5:1) |
+| 5 | 4.1.2 | Serious | Interactive element missing role and accessible name |
 
 ```tsx
 // AFTER: src/components/ProductCard.tsx
@@ -135,32 +144,41 @@ function ProductCard({ product }) {
 ```
 Usage: python scripts/a11y_scanner.py <path> [options]
 
+Positional:
+  path                    File or directory to scan
+
 Options:
-  --json                  Output results as JSON
-  --format {table,csv}    Output format (default: table)
-  --severity {critical,major,minor}  Filter by minimum severity
-  --framework {react,vue,angular,svelte,html,auto}  Force framework (default: auto)
-  --baseline FILE         Compare against previous scan results
-  --report                Generate stakeholder report
-  --output FILE           Write results to file
-  --quiet                 Suppress output, exit code only
-  --ci                    CI mode: non-zero exit on critical issues
+  --json                  Output results as JSON (shorthand for --format json)
+  --format {text,json}    Output format (default: text)
+  --severity LIST         Comma-separated severity filter (e.g. critical,serious)
 ```
 
 ### contrast_checker.py
 
 ```
-Usage: python scripts/contrast_checker.py [options]
+Usage: python scripts/contrast_checker.py [foreground] [background] [options]
+
+Positional:
+  foreground              Foreground (text) color: #RRGGBB, #RGB, rgb(r,g,b), or named
+  background              Background color: #RRGGBB, #RGB, rgb(r,g,b), or named
 
 Options:
-  --fg COLOR              Foreground color (hex)
-  --bg COLOR              Background color (hex)
-  --file FILE             Scan CSS file for color pairs
-  --tailwind DIR          Scan directory for Tailwind color classes
+  --suggest COLOR         Suggest accessible background colors for the given foreground
+  --batch CSS_FILE        Extract color pairs from a CSS file and check each
   --json                  Output results as JSON
-  --suggest               Suggest accessible alternatives for failures
-  --level {aa,aaa}        Target conformance level (default: aa)
+  --demo                  Show example output with sample color pairs
+  --sample                Run with embedded sample color pairs (alias for --demo)
 ```
+
+## Limits of Static Scanning
+
+Static source analysis catches structural and code-level issues, but several WCAG checks are inherently runtime and cannot be resolved from source alone:
+
+- **Computed color contrast** over images, gradients, or dynamically themed backgrounds — the scanner only sees inline/static colors.
+- **Focus order and focus trapping** — depends on the rendered DOM and the live tab sequence.
+- **Name / role / value** of custom widgets — only resolvable in the accessibility tree at runtime.
+
+Complement this scan with **axe-core running in a real browser** (see the browser-testing-with-devtools playbook) for a complete audit.
 
 ## Common Pitfalls
 
@@ -182,12 +200,11 @@ Options:
 
 | Skill | Relationship |
 |-------|-------------|
-| **senior-frontend** | Frontend patterns used in a11y fixes |
-| **code-reviewer** | Include a11y checks in code review workflows |
-| **senior-qa** | Integration of a11y testing into QA processes |
-| **playwright-pro** | Automated browser testing with accessibility assertions |
-| **epic-design** | WCAG 2.1 AA compliant animations and scroll storytelling |
-| **tdd-guide** | Test-driven development patterns for a11y test cases |
+| **frontend** | Distinctive, accessible component and design-system patterns the fixes build on |
+| **qa-tester** | Folds accessibility checks into a full autonomous QA pass |
+| **browser-testing-with-devtools** | Runtime a11y verification in a real browser (axe-core, focus order, name/role/value) |
+| **code-review** | Surfaces a11y regressions during diff / PR review |
+| **ci-cd-and-automation** | Wires the scanner into CI as a blocking quality gate |
 
 ## Reference Documentation
 

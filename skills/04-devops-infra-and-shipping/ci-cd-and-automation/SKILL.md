@@ -40,7 +40,7 @@ Pull Request Opened
 │   ↓ pass         │
 │   INTEGRATION    │  API/DB tests
 │   ↓ pass         │
-│   E2E (optional) │  Playwright/Cypress
+│   E2E (async)    │  Playwright/Cypress
 │   ↓ pass         │
 │   SECURITY AUDIT │  npm audit
 │   ↓ pass         │
@@ -51,7 +51,9 @@ Pull Request Opened
   Ready for review
 ```
 
-**No gate can be skipped.** If lint fails, fix lint — don't disable the rule. If a test fails, fix the code — don't skip the test.
+**E2E may run async post-merge for slow suites; no blocking gate can be skipped.** If lint fails, fix lint — don't disable the rule. If a test fails, fix the code — don't skip the test.
+
+The gate structure here is CI-agnostic — it maps 1:1 to GitLab CI stages, CircleCI workflows, or Buildkite pipelines; only the YAML syntax differs.
 
 ## GitHub Actions Configuration
 
@@ -66,6 +68,11 @@ on:
     branches: [main]
   push:
     branches: [main]
+
+# Cancel superseded runs on the same ref to save CI minutes
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -96,6 +103,8 @@ jobs:
       - name: Security audit
         run: npm audit --audit-level=high
 ```
+
+> **Unfixable transitive advisory?** Don't disable the gate. Scope it with `npm audit --omit=dev` (dev-only advisories don't ship to production), pin a safe version through a `package.json` `overrides` entry, or record a documented allowlist entry with an expiry date and a tracking issue. Re-evaluate on every audit run.
 
 ### With Database Integration Tests
 
@@ -186,7 +195,7 @@ Agent fixes → pushes → CI runs again
 ```
 Lint failure → Agent runs `npm run lint --fix` and commits
 Type error  → Agent reads the error location and fixes the type
-Test failure → Agent follows debugging-and-error-recovery skill
+Test failure → apply systematic root-cause debugging (reproduce, isolate, fix, re-run)
 Build error → Agent checks config and dependencies
 ```
 
@@ -209,40 +218,13 @@ deploy-preview:
 
 ### Feature Flags
 
-Feature flags decouple deployment from release. Deploy incomplete or risky features behind flags so you can:
-
-- **Ship code without enabling it.** Merge to main early, enable when ready.
-- **Roll back without redeploying.** Disable the flag instead of reverting code.
-- **Canary new features.** Enable for 1% of users, then 10%, then 100%.
-- **Run A/B tests.** Compare behavior with and without the feature.
-
-```typescript
-// Simple feature flag pattern
-if (featureFlags.isEnabled('new-checkout-flow', { userId })) {
-  return renderNewCheckout();
-}
-return renderLegacyCheckout();
-```
-
-**Flag lifecycle:** Create → Enable for testing → Canary → Full rollout → Remove the flag and dead code. Flags that live forever become technical debt — set a cleanup date when you create them.
+Flag lifecycle — classification, canary ramp design, and kill-switch cleanup — is owned by the feature-flags-architect playbook.
+This playbook only wires the flag-provider check into the deploy pipeline.
 
 ### Staged Rollouts
 
-```
-PR merged to main
-    │
-    ▼
-  Staging deployment (auto)
-    │ Manual verification
-    ▼
-  Production deployment (manual trigger or auto after staging)
-    │
-    ▼
-  Monitor for errors (15-minute window)
-    │
-    ├── Errors detected → Rollback
-    └── Clean → Done
-```
+Staged-rollout sequencing and rollback thresholds are owned by the shipping-and-launch playbook.
+This playbook provides the pipeline mechanics (staging → production → monitor) that execute those stages.
 
 ### Rollback Plan
 
@@ -254,8 +236,8 @@ name: Rollback
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version to rollback to'
+      deployment_url:
+        description: 'Previous deployment URL or ID to roll back to'
         required: true
 
 jobs:
@@ -264,8 +246,8 @@ jobs:
     steps:
       - name: Rollback deployment
         run: |
-          # Deploy the specified previous version
-          npx vercel rollback ${{ inputs.version }}
+          # Promote the specified previous deployment (requires an auth token)
+          npx vercel rollback ${{ inputs.deployment_url }} --token=${{ secrets.VERCEL_TOKEN }}
 ```
 
 ## Environment Management

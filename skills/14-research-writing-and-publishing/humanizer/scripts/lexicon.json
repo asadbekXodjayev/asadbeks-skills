@@ -1,0 +1,820 @@
+{
+ "_note": "Sources: Kobak et al. 2025 excess vocabulary; GPTZero phrase lists via Schmalz & Tack 2025; Reinhart et al. PNAS 2025; Wikipedia 'Signs of AI writing'; Antislop 2025; Graphite 2026 via press. 'strong' = rare in human prose; 'moderate' = common in humans but overused by LLMs.",
+ "words": {
+  "strong": [
+   "delve",
+   "tapestry",
+   "testament",
+   "intricate",
+   "intricacies",
+   "meticulous",
+   "commendable",
+   "showcase",
+   "underscore",
+   "pivotal",
+   "realm",
+   "embark",
+   "unwavering",
+   "bustling",
+   "multifaceted",
+   "seamless",
+   "paramount",
+   "noteworthy",
+   "invaluable",
+   "interplay",
+   "plethora",
+   "myriad",
+   "elucidate",
+   "bolster",
+   "transformative",
+   "captivating",
+   "enchanting",
+   "symphony",
+   "beacon",
+   "labyrinth",
+   "kaleidoscope",
+   "intertwine",
+   "indelible",
+   "nestled",
+   "holistic",
+   "synergy",
+   "overarching",
+   "spearhead",
+   "underpin",
+   "burgeoning",
+   "adept",
+   "pinnacle",
+   "cornerstone",
+   "hallmark",
+   "linchpin",
+   "unparalleled",
+   "exemplary",
+   "dichotomy",
+   "juxtaposition",
+   "garner",
+   "unleash",
+   "ever-evolving",
+   "ever-changing",
+   "game-changer",
+   "treasure trove",
+   "effortlessly",
+   "tirelessly",
+   "resonate",
+   "enduring",
+   "groundbreaking",
+   "vibrant",
+   "nuanced",
+   "endeavor",
+   "endeavour",
+   "facet",
+   "embodies",
+   "encompass",
+   "elevate",
+   "harness",
+   "foster",
+   "navigate",
+   "intrinsic",
+   "fostering",
+   "insightful",
+   "aligns",
+   "streamline",
+   "seamlessly",
+   "profound",
+   "surpass",
+   "excels",
+   "renowned",
+   "grapple",
+   "necessitate",
+   "revolutionize",
+   "revolutionise",
+   "formidable",
+   "unveil",
+   "scrutinize",
+   "pinpoint",
+   "discernible",
+   "interconnectedness",
+   "underexplored",
+   "delineate",
+   "accentuate",
+   "unravel",
+   "encapsulate",
+   "illuminate",
+   "propel",
+   "culminate",
+   "juxtapose",
+   "uncharted",
+   "exacerbate",
+   "camaraderie",
+   "meticulously",
+   "intricately",
+   "showcasing",
+   "underscoring",
+   "palpable",
+   "unease"
+  ],
+  "moderate": [
+   "crucial",
+   "vital",
+   "essential",
+   "comprehensive",
+   "robust",
+   "leverage",
+   "landscape",
+   "dynamic",
+   "enhance",
+   "insights",
+   "facilitate",
+   "optimize",
+   "empower",
+   "paradigm",
+   "ecosystem",
+   "framework",
+   "notably",
+   "additionally",
+   "arguably",
+   "remarkable",
+   "exceptional",
+   "unprecedented",
+   "diverse",
+   "unlock",
+   "cutting-edge",
+   "proactive",
+   "resilience",
+   "resilient",
+   "pertinent",
+   "trajectory",
+   "catalyst",
+   "fundamentally",
+   "ultimately",
+   "boasts",
+   "thrive",
+   "evolving",
+   "stakeholders",
+   "utilize",
+   "crucially",
+   "importantly",
+   "align",
+   "stark",
+   "sphere",
+   "poised",
+   "refine",
+   "notable",
+   "heightened",
+   "escalating",
+   "advancements",
+   "endeavors",
+   "pioneering",
+   "advocating",
+   "crafting",
+   "swift",
+   "enhancements",
+   "refining",
+   "upholding",
+   "emphasize",
+   "emphasise",
+   "inquiries",
+   "hinge",
+   "groundwork",
+   "avenue",
+   "exhibiting",
+   "emulate",
+   "warranting",
+   "discern",
+   "spanning",
+   "revolve",
+   "augment",
+   "utilizing",
+   "solidify",
+   "foundational",
+   "substantiate",
+   "capitalize",
+   "distinction",
+   "pressing",
+   "equip",
+   "heighten",
+   "advancement",
+   "impressive",
+   "dependable",
+   "showcases",
+   "bolstering",
+   "pinpointing"
+  ]
+ },
+ "phrases": [
+  {
+   "label": "in today's ... world",
+   "weight": 2.0,
+   "re": "\\bin today'?s (?:fast-paced |digital |modern |ever-changing |ever-evolving |rapidly changing |interconnected |competitive )?(?:world|age|era|landscape|society|economy)\\b"
+  },
+  {
+   "label": "it is important to note",
+   "weight": 2.0,
+   "re": "\\b(?:it is|it's|it’s) (?:important|worth|crucial|essential|vital) (?:to note|noting|to remember|to recognize|to recognise|to consider|to understand|to highlight) "
+  },
+  {
+   "label": "plays a crucial role",
+   "weight": 1.6,
+   "re": "\\bplay(?:s|ed|ing)? (?:a|an) (?:crucial|pivotal|vital|key|significant|important|essential|central|critical) role\\b"
+  },
+  {
+   "label": "serves as a testament/reminder",
+   "weight": 2.0,
+   "re": "\\b(?:serves?|stands?|served|stood) as (?:a|an) (?:testament|reminder|cornerstone|catalyst|beacon|bridge|powerful)\\b"
+  },
+  {
+   "label": "testament to",
+   "weight": 1.6,
+   "re": "\\b(?:a|the) testament to\\b"
+  },
+  {
+   "label": "rich tapestry",
+   "weight": 2.0,
+   "re": "\\b(?:rich|vibrant|intricate|complex|diverse) tapestry\\b"
+  },
+  {
+   "label": "navigate the complexities",
+   "weight": 1.8,
+   "re": "\\bnavigat(?:e|es|ed|ing) (?:the|these|this|its) (?:complexities|intricacies|challenges|nuances|landscape|complex|ever-changing|evolving)\\b"
+  },
+  {
+   "label": "in the realm of",
+   "weight": 1.8,
+   "re": "\\bin the (?:realm|sphere|landscape|world|arena) of\\b"
+  },
+  {
+   "label": "delve into",
+   "weight": 2.0,
+   "re": "\\bdelv(?:e|es|ed|ing) (?:deeper |deep )?into\\b"
+  },
+  {
+   "label": "let's dive in",
+   "weight": 2.0,
+   "re": "\\blet'?s (?:dive|delve|take a (?:closer|deeper) look|explore|break (?:it|this) down)\\b"
+  },
+  {
+   "label": "dive into",
+   "weight": 1.0,
+   "re": "\\bdiv(?:e|es|ing) (?:deep |deeper )?into\\b"
+  },
+  {
+   "label": "whether you're X or Y",
+   "weight": 1.8,
+   "re": "\\bwhether you'?re (?:a|an) [^,.;]{1,40}? or (?:a|an|just)\\b"
+  },
+  {
+   "label": "not only ... but also",
+   "weight": 1.2,
+   "re": "\\bnot only\\b[^.;!?]{1,90}?\\bbut (?:also )?"
+  },
+  {
+   "label": "it's not X, it's Y",
+   "weight": 2.0,
+   "re": "\\b(?:it|this|that)(?:'s|’s| is) not (?:just |merely |only |simply )?(?:about )?[^.;!?]{1,60}?[,;—–-]+\\s*(?:it|this|that)(?:'s|’s| is)\\b"
+  },
+  {
+   "label": "not just X but Y",
+   "weight": 1.5,
+   "re": "\\bnot (?:just|merely|simply) (?:a |an |about )?[^.;!?]{1,50}?(?:,|—|–| -)?\\s*(?:but|it'?s|they'?re)\\b"
+  },
+  {
+   "label": "in conclusion / in summary",
+   "weight": 1.6,
+   "re": "\\b(?:in conclusion|in summary|to sum up|to summarize|to summarise|in essence|all in all)\\b"
+  },
+  {
+   "label": "key takeaway",
+   "weight": 1.4,
+   "re": "\\b(?:key|main|crucial|important) (?:takeaways?|insights?)\\b"
+  },
+  {
+   "label": "embark on a journey",
+   "weight": 2.0,
+   "re": "\\bembark(?:s|ed|ing)? (?:on|upon) (?:a|an|this|the|your) [a-z ]{0,20}?(?:journey|quest|mission|adventure)\\b"
+  },
+  {
+   "label": "unlock the potential",
+   "weight": 1.8,
+   "re": "\\b(?:unlock|unleash|harness|realize|realise)(?:s|ed|ing)? (?:the |its |their |your )?(?:full )?(?:potential|power)\\b"
+  },
+  {
+   "label": "pave the way",
+   "weight": 1.5,
+   "re": "\\bpav(?:e|es|ed|ing) the way\\b"
+  },
+  {
+   "label": "shed light on",
+   "weight": 1.4,
+   "re": "\\bsh(?:ed|eds|edding) (?:new |some )?light on\\b"
+  },
+  {
+   "label": "at the heart/forefront of",
+   "weight": 1.3,
+   "re": "\\bat the (?:heart|core|forefront|intersection|cutting edge) of\\b"
+  },
+  {
+   "label": "ever-evolving landscape",
+   "weight": 2.0,
+   "re": "\\b(?:ever-evolving|ever-changing|rapidly evolving|constantly evolving|evolving) (?:landscape|world|field|nature)\\b"
+  },
+  {
+   "label": "here's the thing / here's why",
+   "weight": 1.2,
+   "re": "\\bhere(?:'s|’s) (?:the thing|why|what|how|the kicker|the catch|the deal)\\b"
+  },
+  {
+   "label": "sycophantic opener",
+   "weight": 2.5,
+   "re": "\\b(?:great|excellent|good|fantastic|insightful) question\\b|\\bcertainly!|\\babsolutely!|\\bof course!"
+  },
+  {
+   "label": "chatbot closing offer",
+   "weight": 2.5,
+   "re": "\\b(?:i hope this helps|let me know if (?:you|there)|feel free to (?:ask|reach)|happy to help|would you like me to|if you have any (?:other |more |further )?questions)\\b"
+  },
+  {
+   "label": "as an AI",
+   "weight": 3.0,
+   "re": "\\bas an ai(?: language model)?\\b"
+  },
+  {
+   "label": "from X to Y, ...",
+   "weight": 1.3,
+   "re": "^(?:from) [^,.]{2,40} to [^,.]{2,40},"
+  },
+  {
+   "label": "a seamless/holistic approach",
+   "weight": 1.4,
+   "re": "\\b(?:a|an) (?:seamless|holistic|comprehensive|robust|nuanced|multifaceted) (?:approach|solution|experience|understanding|framework|strategy|view|perspective)\\b"
+  },
+  {
+   "label": "deeply rooted / intertwined",
+   "weight": 1.2,
+   "re": "\\bdeeply (?:rooted|ingrained|intertwined|embedded|personal|connected)\\b"
+  },
+  {
+   "label": "foster a sense of",
+   "weight": 1.6,
+   "re": "\\bfoster(?:s|ed|ing)? (?:a sense of|collaboration|innovation|growth|community|connection|a culture)\\b"
+  },
+  {
+   "label": "in an era of",
+   "weight": 1.3,
+   "re": "\\bin (?:an|this|today's) (?:era|age|world|day and age) (?:of|where|when)\\b"
+  },
+  {
+   "label": "continues to evolve",
+   "weight": 1.0,
+   "re": "\\bcontinu(?:e|es|ed|ing) to (?:evolve|shape|grow|thrive|redefine|transform)\\b"
+  },
+  {
+   "label": "upbeat closer",
+   "weight": 1.6,
+   "re": "\\b(?:the future (?:is|looks) (?:bright|promising)|the possibilities are endless|only the beginning|the sky'?s the limit|exciting times ahead|a brighter future|stands the test of time)\\b"
+  },
+  {
+   "label": "by leveraging / harnessing",
+   "weight": 1.4,
+   "re": "\\b(?:by|through) (?:leveraging|harnessing|embracing|utilizing|utilising)\\b"
+  },
+  {
+   "label": "a wide array of",
+   "weight": 1.2,
+   "re": "\\b(?:a|an) (?:wide|diverse|vast|broad|rich) (?:array|range|variety|spectrum) of\\b"
+  },
+  {
+   "label": "nestled in",
+   "weight": 1.6,
+   "re": "\\b(?:nestled|tucked away) (?:in|among|between|within|along)\\b"
+  },
+  {
+   "label": "boasts a",
+   "weight": 1.2,
+   "re": "\\bboasts? (?:a|an|over|more)\\b"
+  },
+  {
+   "label": "on the other hand balance",
+   "weight": 0.8,
+   "re": "\\bon (?:the )?one hand\\b|\\bon the other hand\\b"
+  },
+  {
+   "label": "not without challenges",
+   "weight": 1.4,
+   "re": "\\bnot without (?:its |their )?(?:challenges|drawbacks|limitations|risks|critics)\\b"
+  },
+  {
+   "label": "stay ahead of the curve",
+   "weight": 1.4,
+   "re": "\\b(?:stay|staying|remain|remaining|keep) ahead of the (?:curve|game|competition)\\b"
+  },
+  {
+   "label": "game changer",
+   "weight": 1.2,
+   "re": "\\bgame[- ]chang(?:er|ing)\\b"
+  },
+  {
+   "label": "a deep dive",
+   "weight": 1.2,
+   "re": "\\b(?:a|this) deep dive\\b"
+  },
+  {
+   "label": "remains crucial",
+   "weight": 1.0,
+   "re": "\\b(?:remains?|is|are) (?:a )?(?:crucial|vital|essential|paramount|pivotal)\\b"
+  },
+  {
+   "label": "it's worth mentioning",
+   "weight": 1.5,
+   "re": "\\b(?:it(?:'s|’s| is) worth (?:mentioning|noting|considering|highlighting)|worth noting)\\b"
+  },
+  {
+   "label": "ensuring that",
+   "weight": 0.8,
+   "re": "\\bensur(?:e|es|ing) that\\b"
+  },
+  {
+   "label": "the power of",
+   "weight": 0.8,
+   "re": "\\b(?:the|harness the) (?:power|beauty|magic) of\\b"
+  },
+  {
+   "label": "a must-have / must-visit",
+   "weight": 1.0,
+   "re": "\\ba must-(?:have|visit|read|see|try)\\b"
+  },
+  {
+   "label": "elevate your",
+   "weight": 1.4,
+   "re": "\\belevat(?:e|es|ed|ing) (?:your|the|our|their) \\w+"
+  },
+  {
+   "label": "in the ever",
+   "weight": 1.6,
+   "re": "\\bin the ever[- ]\\w+"
+  },
+  {
+   "label": "whole new level",
+   "weight": 1.2,
+   "re": "\\b(?:to )?(?:a whole new|the next) level\\b"
+  },
+  {
+   "label": "imagine a world",
+   "weight": 1.4,
+   "re": "\\bimagine (?:a world|a future|if you could)\\b"
+  },
+  {
+   "label": "the result? / the answer?",
+   "weight": 1.2,
+   "re": "\\b(?:the result|the answer|the catch|the twist|the verdict|the bottom line)\\?"
+  },
+  {
+   "label": "copula avoidance (serves as / stands as)",
+   "weight": 1.0,
+   "re": "\b(?:serves|served|serve|stands|stood) as (?:a|an|the|one)\b"
+  },
+  {
+   "label": "despite these challenges",
+   "weight": 1.6,
+   "re": "\bdespite (?:these|its|their|the|such|all) (?:challenges|limitations|drawbacks|concerns|obstacles|hurdles|setbacks)\b"
+  },
+  {
+   "label": "future-outlook ending",
+   "weight": 1.2,
+   "re": "\b(?:looking ahead|moving forward|going forward|as we look (?:to|toward|towards) the future|in the years to come|the road ahead)\b"
+  },
+  {
+   "label": "pivotal moment",
+   "weight": 1.3,
+   "re": "\b(?:pivotal|defining|watershed|crucial) (?:moment|turning point|milestone|juncture)\b"
+  },
+  {
+   "label": "a reminder that",
+   "weight": 1.0,
+   "re": "\b(?:a|serves as a) (?:powerful |stark |poignant )?reminder (?:that|of)\b"
+  },
+  {
+   "label": "crucial role in shaping/understanding",
+   "weight": 1.8,
+   "re": "\\b(?:crucial|pivotal|vital|significant) role in (?:shaping|understanding|determining|maintaining|ensuring|regulating)\\b"
+  },
+  {
+   "label": "underscores the importance",
+   "weight": 1.8,
+   "re": "\\b(?:underscor|highlight|emphasi[sz])(?:e|es|ed|ing) (?:the )?(?:importance|significance|need|value)\\b"
+  },
+  {
+   "label": "reflects a broader",
+   "weight": 1.2,
+   "re": "\\breflect(?:s|ing|ed)? (?:a |the )?broader\\b"
+  },
+  {
+   "label": "marks a significant shift",
+   "weight": 1.4,
+   "re": "\\b(?:mark(?:s|ed|ing)?|represent(?:s|ed|ing)?) (?:a|an) (?:significant |pivotal |key |major )?(?:shift|turning point|milestone|stride|step forward)\\b"
+  },
+  {
+   "label": "left an indelible mark",
+   "weight": 2.2,
+   "re": "\\b(?:left|leave|leaves|leaving) (?:an|a) (?:indelible|lasting) (?:mark|impression|legacy|impact)\\b"
+  },
+  {
+   "label": "enduring legacy / continues to inspire",
+   "weight": 1.6,
+   "re": "\\b(?:an? )?enduring legacy\\b|\\bcontinu(?:e|es|ed|ing) to inspire\\b"
+  },
+  {
+   "label": "opens new avenues",
+   "weight": 1.8,
+   "re": "\\bopen(?:s|ed|ing)? (?:up )?(?:a )?new avenues?\\b"
+  },
+  {
+   "label": "stark reminder / beacon of hope",
+   "weight": 1.6,
+   "re": "\\b(?:stark|poignant|powerful|sobering) reminder\\b|\\bbeacon of hope\\b"
+  },
+  {
+   "label": "unwavering commitment",
+   "weight": 1.8,
+   "re": "\\bunwavering (?:commitment|support|dedication|resolve)\\b|\\bcommitment to excellence\\b"
+  },
+  {
+   "label": "transformative power / revolutionize",
+   "weight": 1.6,
+   "re": "\\btransformative (?:power|potential|impact)\\b|\\bpotential to revolutioni[sz]e\\b|\\bsent shockwaves\\b"
+  },
+  {
+   "label": "sparked conversations",
+   "weight": 1.2,
+   "re": "\\bha(?:s|ve|d) (?:shaped|sparked|fueled|fuelled) (?:conversations|discussions|debates?)\\b"
+  },
+  {
+   "label": "setting the stage",
+   "weight": 1.4,
+   "re": "\\bsetting the stage for\\b|\\bset the stage for\\b"
+  },
+  {
+   "label": "provides valuable insights",
+   "weight": 2.2,
+   "re": "\\b(?:provid|offer|gain)(?:e|es|ed|ing|s)? (?:an? )?(?:valuable|deeper|comprehensive|nuanced|unique|fresh) (?:insights?|understanding|perspective|overview)\\b"
+  },
+  {
+   "label": "complex interplay",
+   "weight": 1.6,
+   "re": "\\b(?:the )?(?:complex|intricate|delicate|dynamic) (?:interplay|relationship|balance|dance)\\b"
+  },
+  {
+   "label": "multifaceted nature / adds a layer",
+   "weight": 1.6,
+   "re": "\\b(?:the )?multifaceted (?:nature|approach)\\b|\\badds? (?:an extra |a )?layer(?: of (?:complexity|depth|nuance))?\\b"
+  },
+  {
+   "label": "research is needed to understand",
+   "weight": 1.4,
+   "re": "\\b(?:further |more )?research (?:is )?needed to (?:fully )?(?:understand|explore)\\b"
+  },
+  {
+   "label": "significant attention in recent years",
+   "weight": 1.6,
+   "re": "\\bsignificant attention in recent years\\b|\\bbroad implications\\b|\\bgarnered (?:significant|considerable|widespread) (?:attention|interest)\\b"
+  },
+  {
+   "label": "a unique blend",
+   "weight": 1.4,
+   "re": "\\ba unique (?:blend|combination|mix) of\\b"
+  },
+  {
+   "label": "make an informed decision",
+   "weight": 1.0,
+   "re": "\\bmake (?:an )?informed decisions?\\b"
+  },
+  {
+   "label": "functions as / acts as",
+   "weight": 0.8,
+   "re": "\\b(?:functions|operates|acts) as (?:a|an|the)\\b"
+  },
+  {
+   "label": "phantom experts",
+   "weight": 1.2,
+   "re": "\\b(?:experts|observers|critics|analysts|scholars) (?:argue|say|note|suggest|believe|have (?:noted|cited))\\b"
+  },
+  {
+   "label": "notability padding",
+   "weight": 1.4,
+   "re": "\\b(?:independent|significant|extensive) (?:media )?coverage\\b|\\b(?:local|regional|national|international) media outlets\\b|\\bmaintains an? (?:active|strong) (?:digital|online|social media) presence\\b"
+  },
+  {
+   "label": "despite facing / faces challenges",
+   "weight": 1.6,
+   "re": "\\bdespite facing\\b|\\bfaces? (?:several|numerous|many) challenges\\b"
+  },
+  {
+   "label": "outline heading",
+   "weight": 1.8,
+   "re": "^(?:#+\\s*)?(?:challenges and (?:legacy|future|opportunities)|future (?:outlook|prospects|directions)|awards and recognition|legacy and impact|key takeaways)\\s*:?\\s*$"
+  },
+  {
+   "label": "source-availability hedge",
+   "weight": 2.0,
+   "re": "\\bwhile specific (?:details|information)\\b[^.]{0,80}\\b(?:not (?:widely )?(?:documented|available)|limited)\\b|\\bbased on (?:the )?(?:available|provided) (?:information|search results|text)\\b"
+  },
+  {
+   "label": "should be treated as X rather than Y",
+   "weight": 1.6,
+   "re": "\\bshould be (?:treated|seen|read|understood) as\\b[^.]{0,80}\\brather than\\b"
+  },
+  {
+   "label": "does not establish",
+   "weight": 1.4,
+   "re": "\\bdoes not (?:by itself |on its own )?establish\\b|\\bshould not be confused with\\b"
+  },
+  {
+   "label": "is not simply X",
+   "weight": 1.2,
+   "re": "\\b(?:is|are|was|were) not (?:simply|merely) (?:a |an |the )?\\w+"
+  },
+  {
+   "label": "no X, no Y, just Z",
+   "weight": 1.6,
+   "re": "\\bno [^,.;]{1,30}, no [^,.;]{1,30}, (?:just|only)\\b"
+  },
+  {
+   "label": "this matters / why X matters",
+   "weight": 1.4,
+   "re": "\\b(?:this|that|it) (?:really |still )?matters\\b|\\bhere'?s why (?:it|this|that) matters\\b|\\bwhy (?:this|it|that) matters\\b"
+  },
+  {
+   "label": "is especially helpful / can help you",
+   "weight": 1.0,
+   "re": "\\bis (?:especially|genuinely|particularly) (?:helpful|useful|valuable)\\b|\\bcan help you\\b"
+  },
+  {
+   "label": "chatbot opener",
+   "weight": 2.5,
+   "re": "^(?:certainly|of course|absolutely|sure)[!,.]|^(?:below is|here is|here'?s) (?:a|an|the|your)\\b"
+  },
+  {
+   "label": "you're absolutely right",
+   "weight": 2.5,
+   "re": "\\byou'?re absolutely right\\b"
+  },
+  {
+   "label": "hope this email finds you well",
+   "weight": 2.0,
+   "re": "\\bi hope this (?:message|email|letter) finds you well\\b"
+  },
+  {
+   "label": "knowledge-cutoff disclaimer",
+   "weight": 3.0,
+   "re": "\\bas a large language model\\b|\\b(?:as of|up to) my (?:last|latest) (?:knowledge|training) (?:update|cutoff)\\b"
+  },
+  {
+   "label": "template placeholder",
+   "weight": 2.5,
+   "re": "\\b20\\d\\d-XX-XX\\b|\\bINSERT_[A-Z_]+\\b|\\[(?:Your|Insert|Add|Describe|Name) [^\\]]{1,60}\\]"
+  },
+  {
+   "label": "chatbot citation artefact",
+   "weight": 3.0,
+   "re": "contentReference\\[oaicite:\\d+\\]|utm_source=(?:chatgpt\\.com|openai|copilot\\.com)|referrer=grok\\.com"
+  },
+  {
+   "label": "fiction cliche",
+   "weight": 1.6,
+   "re": "\\bvoice (?:was )?barely (?:above )?(?:a )?whisper\\b|\\beyes never leaving\\b|\\bair (?:was )?thick with\\b|\\bsmile play(?:ing|ed) (?:on|at) (?:his|her|their) lips\\b|\\bcould(?:n'?t)? shake the feeling\\b|\\bcasting long shadows\\b|\\bheart (?:pounding|hammer(?:ed|ing)) (?:in|against) (?:his|her|their) (?:chest|ribs)\\b|\\bsomething else entirely\\b|\\bvoice dripping with\\b|\\bhung heavy\\b|\\ba (?:profound|renewed) sense of\\b|\\bsense of camaraderie\\b"
+  }
+ ],
+ "transitions": [
+  "additionally",
+  "in addition",
+  "notably",
+  "importantly",
+  "ultimately",
+  "overall",
+  "in conclusion",
+  "in summary",
+  "to summarize",
+  "to summarise",
+  "as such",
+  "that said",
+  "interestingly",
+  "crucially",
+  "equally important",
+  "in essence",
+  "in today's",
+  "beyond that",
+  "on top of that",
+  "at its core",
+  "simply put",
+  "put simply",
+  "in short",
+  "all in all",
+  "to put it simply"
+ ],
+ "participles": [
+  "highlighting",
+  "underscoring",
+  "emphasizing",
+  "emphasising",
+  "showcasing",
+  "reflecting",
+  "demonstrating",
+  "illustrating",
+  "ensuring",
+  "fostering",
+  "enabling",
+  "allowing",
+  "making it",
+  "paving",
+  "contributing",
+  "solidifying",
+  "cementing",
+  "signaling",
+  "signalling",
+  "marking",
+  "reinforcing",
+  "creating",
+  "offering",
+  "providing",
+  "revealing",
+  "embodying",
+  "capturing",
+  "leading to",
+  "resulting in",
+  "positioning",
+  "setting the stage",
+  "shaping",
+  "driving",
+  "transforming",
+  "symbolizing",
+  "symbolising",
+  "cultivating",
+  "contributing to",
+  "encompassing",
+  "enhancing"
+ ],
+ "vague_attribution": [
+  "experts (?:say|agree|believe|suggest|note|argue|warn|predict)",
+  "studies (?:show|suggest|indicate|have shown|reveal|have found)",
+  "research (?:shows|suggests|indicates|has shown|reveals)",
+  "many (?:people|experts|critics|observers|scholars|researchers|believe|argue|say)",
+  "it is (?:widely|generally|often|commonly) (?:believed|accepted|recognized|recognised|acknowledged|agreed|known)",
+  "some (?:argue|say|believe|suggest)",
+  "critics (?:argue|say|contend)",
+  "observers (?:note|say)",
+  "according to experts",
+  "industry (?:experts|leaders|reports)"
+ ],
+ "informal": [
+  "yeah",
+  "yep",
+  "nope",
+  "gonna",
+  "wanna",
+  "kinda",
+  "sorta",
+  "gotta",
+  "lol",
+  "lmao",
+  "tbh",
+  "idk",
+  "imo",
+  "ok",
+  "okay",
+  "stuff",
+  "anyway",
+  "anyways",
+  "dude",
+  "guys",
+  "cuz",
+  "damn",
+  "crap",
+  "meh",
+  "huh",
+  "ugh",
+  "wow",
+  "nah",
+  "yup",
+  "hmm",
+  "um",
+  "uh",
+  "pretty",
+  "basically",
+  "literally",
+  "totally",
+  "super",
+  "awesome",
+  "cool",
+  "weird",
+  "honestly",
+  "actually",
+  "maybe",
+  "probably",
+  "guess",
+  "bit",
+  "lot",
+  "lots",
+  "thing",
+  "things",
+  "kind",
+  "sort"
+ ]
+}

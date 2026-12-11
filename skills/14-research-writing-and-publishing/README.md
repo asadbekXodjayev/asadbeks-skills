@@ -22,3 +22,5 @@ Finding papers, managing citations, forming hypotheses, and writing/reviewing th
 | [`research-grants`](research-grants/SKILL.md) | Competitive research proposals for NSF, NIH, DOE, DARPA, Taiwan NSTC — agency-specific formatting, budgets, broader impacts, innovation narratives. |
 | [`market-research-reports`](market-research-reports/SKILL.md) | 50+ page McKinsey/BCG/Gartner-style market research reports — LaTeX formatting, Porter Five Forces/PESTLE/SWOT/TAM-SAM-SOM/BCG Matrix. |
 | [`open-notebook`](open-notebook/SKILL.md) | Self-hosted NotebookLM alternative — ingest PDFs/video/audio/web/Office docs, AI notes/summaries, multi-speaker podcasts, document chat, full-text + vector search. |
+| [`voice-modes`](voice-modes/SKILL.md) | Three writing registers: teacher (plain explanation with examples), human (reads like a student wrote it), researcher (claims with evidence and references). |
+| [`humanizer`](humanizer/SKILL.md) | Scores English text for signs of AI writing (likelihood, flagged sentences with reasons) and rewrites it to read as human-written while keeping every fact. |

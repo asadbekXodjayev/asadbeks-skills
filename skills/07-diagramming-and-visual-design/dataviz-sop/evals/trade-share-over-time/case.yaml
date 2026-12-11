@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: trade-share-over-time
+expected_outcome: |
+  One standalone HTML chart of each named partner's SHARE of total exports over time (line chart,
+  three partners emphasised, others context or omitted with a note), with a finding-style title, %
+  axis, direct labels, a source note and a text alternative; the reply explains the choice and notes
+  data caveats such as Switzerland's swings moving the total.
+context:
+  scaffold_script: place-files.sh

@@ -10,6 +10,8 @@ metadata:
 
 # Consciousness Council
 
+Mode: open within a fixed perspective structure (below).
+
 A structured multi-perspective deliberation system that generates genuine cognitive diversity on any question. Instead of one voice giving one answer, the Council summons distinct thinking archetypes — each with its own reasoning style, blind spots, and priorities — then synthesizes their perspectives into actionable insight.
 
 ## Why This Exists
