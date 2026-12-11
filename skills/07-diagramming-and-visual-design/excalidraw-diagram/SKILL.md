@@ -1,3 +1,8 @@
+---
+name: excalidraw-diagram
+description: Generate Excalidraw diagrams as JSON where diagrams ARGUE (show relationships and causality), not merely display. Use when the user asks for an Excalidraw diagram or a hand-drawn-style visual argument.
+---
+
 # Excalidraw Diagram Creator Skill
 
 This skill generates visual arguments through Excalidraw JSON files, emphasizing that "diagrams should ARGUE, not DISPLAY" by showing relationships and causality that text alone cannot convey.

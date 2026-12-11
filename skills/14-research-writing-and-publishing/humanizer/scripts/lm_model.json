@@ -1,0 +1,25 @@
+{
+ "name": "SmolLM2-135M base + instruct pair (int8)",
+ "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+ "observer": {
+  "repo": "onnx-community/SmolLM2-135M-ONNX"
+ },
+ "feats": [
+  "bino",
+  "loglik"
+ ],
+ "mu": {
+  "bino": 0.8503208018548138,
+  "loglik": -3.318314961644381
+ },
+ "sd": {
+  "bino": 0.06741073556665024,
+  "loglik": 0.5397517573056608
+ },
+ "w": [
+  -1.5354893696664291,
+  0.8226923435860113
+ ],
+ "b": 1.0608447505701895,
+ "sentence_threshold": -0.749
+}

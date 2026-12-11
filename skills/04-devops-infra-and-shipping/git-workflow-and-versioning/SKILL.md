@@ -89,8 +89,12 @@ update auth.ts
 - `feat` — New feature
 - `fix` — Bug fix
 - `refactor` — Code change that neither fixes a bug nor adds a feature
+- `perf` — Performance improvement (no behavior change)
 - `test` — Adding or updating tests
 - `docs` — Documentation only
+- `build` — Build system or external dependencies
+- `ci` — CI/CD configuration and pipelines
+- `style` — Formatting, whitespace, semicolons (no code-behavior change)
 - `chore` — Tooling, dependencies, config
 
 ### 4. Keep Concerns Separate
@@ -110,7 +114,7 @@ git commit -m "refactor validation and add phone number field"
 
 ### 5. Size Your Changes
 
-Target ~100 lines per commit/PR. Changes over ~1000 lines should be split. See the splitting strategies in `code-review-and-quality` for how to break down large changes.
+Target ~100 lines per commit/PR. Changes over ~1000 lines should be split. Split large changes by concern: a mechanical refactor commit (no behavior change) → the feature commit → a tests/docs commit. Each lands as its own reviewable, revertible unit.
 
 ```
 ~100 lines  → Easy to review, easy to revert
@@ -143,6 +147,35 @@ fix/<short-description>       → fix/duplicate-tasks
 chore/<short-description>     → chore/update-deps
 refactor/<short-description>  → refactor/auth-module
 ```
+
+## Versioning and Releases
+
+Semantic versioning (`MAJOR.MINOR.PATCH`) communicates the impact of a release at a glance:
+
+- **MAJOR** (`2.0.0`) — breaking changes; consumers must adapt.
+- **MINOR** (`1.4.0`) — backward-compatible new features.
+- **PATCH** (`1.3.1`) — backward-compatible bug fixes.
+
+Map conventional-commit types to the bump they imply:
+
+| Commit type | Version bump |
+|---|---|
+| `fix` | PATCH |
+| `feat` | MINOR |
+| any type with `!` after it (`feat!:`) or a `BREAKING CHANGE:` body | MAJOR |
+| `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style`, `chore` | no release on their own |
+
+Tag releases with **annotated** tags — they carry a message, author, and date; lightweight tags don't:
+
+```bash
+# Create an annotated tag for a release
+git tag -a v1.4.0 -m "Release 1.4.0: add phone validation, fix duplicate tasks"
+
+# Tags aren't pushed by default — push them explicitly
+git push --tags
+```
+
+Tag `main` at the exact commit you release, keep tags immutable once pushed, and let the conventional-commit history drive both the changelog and the next version number.
 
 ## Working with Worktrees
 
@@ -216,8 +249,10 @@ Before every commit:
 # 1. Check what you're about to commit
 git diff --staged
 
-# 2. Ensure no secrets
-git diff --staged | grep -i "password\|secret\|api_key\|token"
+# 2. Ensure no secrets — use a real scanner
+gitleaks protect --staged
+# (a `git diff --staged | grep -i "password\|secret\|api_key\|token"` is a last-resort
+#  fallback only — it misses most key formats and high-entropy strings)
 
 # 3. Run tests
 npm test
@@ -230,6 +265,14 @@ npx tsc --noEmit
 ```
 
 Automate this with git hooks:
+
+```bash
+# One-time setup: install husky and create the .husky/ hooks directory
+npx husky init
+
+# Wire lint-staged into the pre-commit hook
+echo "npx lint-staged" > .husky/pre-commit
+```
 
 ```json
 // package.json (using lint-staged + husky)
@@ -273,7 +316,7 @@ git log --grep="validation" --oneline
 |---|---|
 | "I'll commit when the feature is done" | One giant commit is impossible to review, debug, or revert. Commit each slice. |
 | "The message doesn't matter" | Messages are documentation. Future you (and future agents) will need to understand what changed and why. |
-| "I'll squash it all later" | Squashing destroys the development narrative. Prefer clean incremental commits from the start. |
+| "I'll squash it all later" | Squashing to rescue messy history is a crutch — prefer clean incremental commits from the start. If your repo squash-merges by policy, that's fine: make each PR itself atomic so the single squashed commit is one logical change. |
 | "Branches add overhead" | Short-lived branches are free and prevent conflicting work from colliding. Long-lived branches are the problem — merge within 1-3 days. |
 | "I'll split this change later" | Large changes are harder to review, riskier to deploy, and harder to revert. Split before submitting, not after. |
 | "I don't need a .gitignore" | Until `.env` with production secrets gets committed. Set it up immediately. |

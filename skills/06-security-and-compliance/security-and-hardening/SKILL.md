@@ -50,7 +50,7 @@ If you can't name the trust boundaries for a feature, you're not ready to secure
 - **Hash passwords** with bcrypt/scrypt/argon2 (never store plaintext)
 - **Set security headers** (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
 - **Use httpOnly, secure, sameSite cookies** for sessions
-- **Run `npm audit`** (or equivalent) before every release
+- **Run a dependency vulnerability scan** before every release — `npm audit` for Node, `pip-audit` for Python, `govulncheck` for Go, `bundler-audit` for Ruby
 
 ### Ask First (Requires Human Approval)
 
@@ -74,7 +74,7 @@ If you can't name the trust boundaries for a feature, you're not ready to secure
 
 ## OWASP Top 10 Prevention Patterns
 
-These are prevention patterns, not a ranking. For the 2021 ordering, see the quick-reference table in `references/security-checklist.md`.
+These are prevention patterns, not a ranking. For the canonical 2021 ordering, consult the OWASP Top 10 directly at owasp.org/Top10.
 
 ### Injection (SQL, NoSQL, OS Command)
 
@@ -419,7 +419,7 @@ container.textContent = await llm.reply(userMessage);
 ```
 ## See Also
 
-For detailed security checklists and pre-commit verification steps, see `references/security-checklist.md`.
+Use the **Security Review Checklist** and **Verification** sections above as your pre-commit checklist — they cover authentication, authorization, input, data, infrastructure, supply chain, and AI/LLM checks.
 
 ## Common Rationalizations
 

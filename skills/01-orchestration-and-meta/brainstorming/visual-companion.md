@@ -1,5 +1,7 @@
 # Visual Companion Guide
 
+Contents: When to Use · How It Works · Starting a Session · The Loop · Writing Content Fragments · CSS Classes Available · Browser Events Format · Design Tips · File Naming · Cleaning Up · Reference
+
 Browser-based visual brainstorming companion for showing mockups, diagrams, and options.
 
 ## When to Use

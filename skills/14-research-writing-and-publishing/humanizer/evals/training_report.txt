@@ -1,0 +1,97 @@
+documents: 6272  (AI 3173, human 3099)
+word model: 2951 words; most AI-leaning: insights, comprehensive, additionally, implications, crucial, innovative, effectiveness, significant, academic, thorough, valuable, conclusion, findings, explores, understanding, challenges, potential, methodology, essential, resilience, broader, enhance, limitations, providing, deeper
+most human-leaning: etc, hello, wiki, comment, couple, probably, submitting, going, say, basically, either, et, least, die, broken, remind, lot, very, actually, brother, quite, comments, half, references, says
+upweight claude-train x5: +232 training rows
+train  n= 4622  AUROC=0.923  acc=0.845  TPR@0.5=0.833  FPR@0.5=0.141  FPR@0.85=0.020
+val    n=  941  AUROC=0.925  acc=0.846  TPR@0.5=0.826  FPR@0.5=0.131  FPR@0.85=0.011
+test   n=  941  AUROC=0.910  acc=0.843  TPR@0.5=0.820  FPR@0.5=0.135  FPR@0.85=0.027
+         cut 0.35: human flagged 0.236, AI caught 0.884
+         cut 0.50: human flagged 0.135, AI caught 0.820
+         cut 0.65: human flagged 0.080, AI caught 0.737
+         cut 0.85: human flagged 0.027, AI caught 0.602
+test by source:
+  claude-train:haiku                       n=   5  acc=0.800  AUROC=n/a
+  claude-train:opus                        n=   8  acc=0.500  AUROC=n/a
+  claude-train:sonnet                      n=   4  acc=0.750  AUROC=n/a
+  coling:arxiv:cohere                      n=   5  acc=0.600  AUROC=n/a
+  coling:arxiv:gpt-3.5-turbo               n=   5  acc=1.000  AUROC=n/a
+  coling:arxiv:gpt4                        n=   7  acc=0.857  AUROC=n/a
+  coling:arxiv:gpt4o                       n=   3  acc=0.667  AUROC=n/a
+  coling:arxiv:human                       n=  26  acc=0.808  AUROC=n/a
+  coling:arxiv:llama3-70b                  n=   4  acc=1.000  AUROC=n/a
+  coling:arxiv:llama3-8b                   n=   4  acc=0.500  AUROC=n/a
+  coling:arxiv:mixtral-8x7b                n=   6  acc=1.000  AUROC=n/a
+  coling:cmv:gpt-3.5-turbo                 n=  10  acc=1.000  AUROC=n/a
+  coling:cmv:human                         n=  36  acc=0.917  AUROC=n/a
+  coling:cmv:text-davinci-003              n=  17  acc=0.941  AUROC=n/a
+  coling:eli5:gpt-3.5-turbo                n=  12  acc=0.833  AUROC=n/a
+  coling:eli5:human                        n=  36  acc=0.861  AUROC=n/a
+  coling:eli5:text-davinci-003             n=  16  acc=0.625  AUROC=n/a
+  coling:outfox:cohere                     n=  11  acc=1.000  AUROC=n/a
+  coling:outfox:gpt-3.5-turbo              n=   5  acc=1.000  AUROC=n/a
+  coling:outfox:gpt4o                      n=   3  acc=1.000  AUROC=n/a
+  coling:outfox:human                      n=  32  acc=0.781  AUROC=n/a
+  coling:outfox:llama3-70b                 n=   6  acc=0.500  AUROC=n/a
+  coling:outfox:llama3-8b                  n=   6  acc=0.833  AUROC=n/a
+  coling:outfox:mixtral-8x7b               n=   3  acc=0.333  AUROC=n/a
+  coling:outfox:text-davinci-003           n=   4  acc=1.000  AUROC=n/a
+  coling:peerread:cohere                   n=   9  acc=0.889  AUROC=n/a
+  coling:peerread:gpt-3.5-turbo            n=  12  acc=1.000  AUROC=n/a
+  coling:peerread:gpt4                     n=   8  acc=1.000  AUROC=n/a
+  coling:peerread:gpt4o                    n=   9  acc=1.000  AUROC=n/a
+  coling:peerread:human                    n=  45  acc=0.844  AUROC=n/a
+  coling:reddit:cohere                     n=   5  acc=1.000  AUROC=n/a
+  coling:reddit:gpt-3.5-turbo              n=   4  acc=1.000  AUROC=n/a
+  coling:reddit:gpt4                       n=   4  acc=0.750  AUROC=n/a
+  coling:reddit:gpt4o                      n=   5  acc=1.000  AUROC=n/a
+  coling:reddit:human                      n=  30  acc=1.000  AUROC=n/a
+  coling:reddit:llama3-70b                 n=   2  acc=0.500  AUROC=n/a
+  coling:reddit:llama3-8b                  n=   3  acc=0.667  AUROC=n/a
+  coling:reddit:mixtral-8x7b               n=   5  acc=0.800  AUROC=n/a
+  coling:wikihow:cohere                    n=   7  acc=0.857  AUROC=n/a
+  coling:wikihow:gpt-3.5-turbo             n=   2  acc=0.500  AUROC=n/a
+  coling:wikihow:gpt4                      n=   5  acc=1.000  AUROC=n/a
+  coling:wikihow:gpt4o                     n=   6  acc=1.000  AUROC=n/a
+  coling:wikihow:human                     n=  39  acc=0.872  AUROC=n/a
+  coling:wikihow:llama3-70b                n=   8  acc=0.750  AUROC=n/a
+  coling:wikihow:llama3-8b                 n=   8  acc=0.625  AUROC=n/a
+  coling:wikihow:mixtral-8x7b              n=   6  acc=0.833  AUROC=n/a
+  coling:wikipedia:cohere                  n=   8  acc=0.375  AUROC=n/a
+  coling:wikipedia:gpt-3.5-turbo           n=   4  acc=1.000  AUROC=n/a
+  coling:wikipedia:gpt4                    n=   6  acc=1.000  AUROC=n/a
+  coling:wikipedia:gpt4o                   n=   3  acc=1.000  AUROC=n/a
+  coling:wikipedia:human                   n=  31  acc=1.000  AUROC=n/a
+  coling:wikipedia:llama3-70b              n=   4  acc=0.750  AUROC=n/a
+  coling:wikipedia:llama3-8b               n=   5  acc=1.000  AUROC=n/a
+  coling:wikipedia:mixtral-8x7b            n=   8  acc=0.250  AUROC=n/a
+  coling:wp:gpt-3.5-turbo                  n=  17  acc=0.588  AUROC=n/a
+  coling:wp:human                          n=  37  acc=0.919  AUROC=n/a
+  coling:wp:text-davinci-003               n=  17  acc=0.529  AUROC=n/a
+  coling:yelp:gpt-3.5-turbo                n=  13  acc=0.846  AUROC=n/a
+  coling:yelp:human                        n=  32  acc=0.875  AUROC=n/a
+  coling:yelp:text-davinci-003             n=  16  acc=0.625  AUROC=n/a
+  raid:abstracts:chatgpt                   n=   7  acc=1.000  AUROC=n/a
+  raid:abstracts:cohere-chat               n=   4  acc=0.750  AUROC=n/a
+  raid:abstracts:gpt4                      n=   4  acc=1.000  AUROC=n/a
+  raid:abstracts:human                     n=  43  acc=0.744  AUROC=n/a
+  raid:abstracts:llama-chat                n=   7  acc=1.000  AUROC=n/a
+  raid:abstracts:mistral-chat              n=   3  acc=1.000  AUROC=n/a
+  raid:abstracts:mpt-chat                  n=   5  acc=1.000  AUROC=n/a
+  raid:books:chatgpt                       n=   9  acc=1.000  AUROC=n/a
+  raid:books:cohere-chat                   n=   7  acc=0.714  AUROC=n/a
+  raid:books:gpt4                          n=   6  acc=1.000  AUROC=n/a
+  raid:books:human                         n=  45  acc=0.933  AUROC=n/a
+  raid:books:llama-chat                    n=  10  acc=1.000  AUROC=n/a
+  raid:books:mistral-chat                  n=   5  acc=1.000  AUROC=n/a
+  raid:books:mpt-chat                      n=   6  acc=1.000  AUROC=n/a
+  raid:news:chatgpt                        n=   5  acc=1.000  AUROC=n/a
+  raid:news:cohere-chat                    n=   9  acc=0.333  AUROC=n/a
+  raid:news:gpt4                           n=   5  acc=1.000  AUROC=n/a
+  raid:news:human                          n=  42  acc=0.738  AUROC=n/a
+  raid:news:llama-chat                     n=   9  acc=1.000  AUROC=n/a
+  raid:news:mistral-chat                   n=   8  acc=1.000  AUROC=n/a
+  raid:news:mpt-chat                       n=   5  acc=1.000  AUROC=n/a
+sentence model fitted on 60000 sentences
+doc weights (standardised): word_model=+1.39, phrases=+0.70, paren_semicolon=-0.61, long_sent=-0.58, sent_len_cv=-0.53, word_len=-0.41, transition=+0.37, tricolon=+0.32, para_len_cv=-0.28, names=-0.24, nominal=-0.21, lex_strong=+0.19, second_person=+0.19, mattr=-0.18, markdown=+0.18, emdash=-0.15, epistemic=-0.15, passive=-0.14, lex_moderate=+0.11, modals=+0.09, vague=+0.08, participle=+0.08, digits=-0.07, short_sent=+0.00, contractions=+0.00, first_person=+0.00, question=+0.00, informal=+0.00
+sentence weights: strong=+0.38, moderate=+0.51, phrases=+0.53, emdash=-0.07, transition=+0.22, participle=+0.18, tricolon=+0.37, vague=+0.04, contractions=-0.34, first_person=-0.22, question=-0.27, informal=-0.30, digits=-0.21, paren=-0.46, markdown=+0.45, len_short=-0.13, len_long=-0.32, len_mid=+0.42, epistemic=-0.17, names=-0.15, word_model=+1.40 bias=-0.01
+wrote C:/Users/hp/Desktop/grain/research/data/model_v4c.json

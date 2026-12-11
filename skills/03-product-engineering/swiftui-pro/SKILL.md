@@ -1,3 +1,8 @@
+---
+name: swiftui-pro
+description: SwiftUI code review against modern APIs, maintainability, and performance. Use when reviewing or writing SwiftUI/iOS/macOS UI code, or auditing SwiftUI for outdated patterns.
+---
+
 # SwiftUI Pro - Code Review
 
 This is a comprehensive SwiftUI code review specification authored by Paul Hudson, licensed under MIT.

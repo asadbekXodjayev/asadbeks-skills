@@ -1,5 +1,7 @@
 # Implementer Subagent Prompt Template
 
+Contents: Prompt template · Placeholders
+
 Use this template when dispatching an implementer subagent.
 
 ```

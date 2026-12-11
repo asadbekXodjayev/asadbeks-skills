@@ -11,6 +11,8 @@ metadata:
 
 # What-If Oracle — Possibility Space Explorer
 
+Mode: open within a fixed branch structure (below).
+
 A structured system for exploring uncertain futures through rigorous multi-branch scenario analysis. Instead of one prediction, the Oracle maps the full **possibility space** — branching timelines where each path has its own logic, probability, and consequences.
 
 Based on the What-If Paradigm: the idea that speculative questions ("What if X?") are not idle daydreaming but a **fundamental computing operation** — the mind's way of simulating futures before committing resources to one.

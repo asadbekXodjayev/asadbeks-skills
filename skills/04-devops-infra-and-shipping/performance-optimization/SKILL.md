@@ -48,7 +48,7 @@ Two complementary approaches — use both:
 ```bash
 # Synthetic: Lighthouse in Chrome DevTools (or CI)
 # Chrome DevTools → Performance tab → Record
-# Chrome DevTools MCP → Performance trace
+# Chrome DevTools MCP → Performance trace (or capture a trace via Playwright's tracing if no DevTools bridge is available)
 
 # RUM: Web Vitals library in code
 import { onLCP, onINP, onCLS } from 'web-vitals';
@@ -216,6 +216,8 @@ const tasks = await db.tasks.findMany({
 
 #### Unnecessary Re-renders (React)
 
+> If the project uses React 19+ with the React Compiler, manual `memo`/`useMemo` is mostly unnecessary — profile before adding it.
+
 ```tsx
 // BAD: Creates new object on every render, causing children to re-render
 function TaskList() {
@@ -279,6 +281,11 @@ async function getAppConfig(): Promise<AppConfig> {
   return cachedConfig;
 }
 
+// Caveat: this module-scope cache is per-instance. On serverless (Vercel/Lambda)
+// it only helps warm invocations — each cold start begins with an empty cache and
+// concurrent instances don't share state. For cross-instance caching use Redis/KV
+// or the platform's data cache.
+
 // HTTP caching headers for static assets
 app.use('/static', express.static('public', {
   maxAge: '1y',           // Cache for 1 year
@@ -299,23 +306,21 @@ CSS: < 50KB gzipped
 Images: < 200KB per image (above the fold)
 Fonts: < 100KB total
 API response time: < 200ms (p95)
-Time to Interactive: < 3.5s on 4G
+INP: ≤ 200ms (p75, field data)
 Lighthouse Performance score: ≥ 90
 ```
 
 **Enforce in CI:**
 ```bash
-# Bundle size check
-npx bundlesize --config bundlesize.config.json
+# Bundle size check with size-limit.
+# Config lives in .size-limit.json (or the "size-limit" key of package.json):
+#   [{ "path": "dist/**/*.js", "limit": "200 KB" }]
+npx size-limit
 
-# Lighthouse CI
-npx lhci autorun
+# Lighthouse CI enforcing a performance budget from budgets.json:
+#   [{ "path": "/*", "resourceSizes": [{ "resourceType": "script", "budget": 200 }] }]
+npx lhci autorun --collect.settings.budgetsPath=budgets.json
 ```
-
-## See Also
-
-For detailed performance checklists, optimization commands, and anti-pattern reference, see `references/performance-checklist.md`.
-
 
 ## Common Rationalizations
 

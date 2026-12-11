@@ -70,7 +70,7 @@ A long refactor branch against an active team = rebase hell. Mitigate:
 - Communicate the move (the ADR + a heads-up) so teammates stop opening PRs against soon-to-move files.
 
 ### Runtime / integration conflicts
-A broken import, a stale path alias, a circular dep that only bites at runtime, an SSR/client mismatch. Caught by the per-step VERIFY gate (typecheck + build + qa-tester) **before** it reaches main. Because every step is reversible, a runtime conflict costs one revert, not a debugging marathon. If a step fails VERIFY for a non-obvious reason, hand it to `systematic-debugging` (or `debugging-and-error-recovery` for triage).
+A broken import, a stale path alias, a circular dep that only bites at runtime, an SSR/client mismatch. Caught by the per-step VERIFY gate (typecheck + build + qa-tester) **before** it reaches main. Because every step is reversible, a runtime conflict costs one revert, not a debugging marathon. If a step fails VERIFY for a non-obvious reason, hand it to `debugging` (`triage.md` for triage).
 
 ---
 
@@ -80,7 +80,7 @@ Arch owns the plan and the structure. It does **not** run the tests itself:
 - `qa-tester` → baseline + per-step verification (`verify` for a quick single-change confirm)
 - `test-driven-development` → what to characterize / design the characterization tests
 - `code-review` → per-step structural sanity
-- `systematic-debugging` → a step that fails VERIFY unexpectedly (`debugging-and-error-recovery` for triage)
+- `debugging` → a step that fails VERIFY unexpectedly (`triage.md` for triage)
 - `documentation-and-adrs` → the migration ADR
 - `sys-design` → regenerate the architecture graph suite once the migration lands
 

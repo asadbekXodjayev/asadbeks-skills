@@ -52,7 +52,7 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 
 - [ ] Keyboard navigation works for all interactive elements
 - [ ] Screen reader can convey page content and structure
-- [ ] Color contrast meets WCAG 2.1 AA (4.5:1 for text)
+- [ ] Color contrast meets WCAG 2.2 AA (4.5:1 for text)
 - [ ] Focus management correct for modals and dynamic content
 - [ ] Error messages are descriptive and associated with form fields
 - [ ] No accessibility warnings in axe-core or Lighthouse
@@ -76,36 +76,8 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 
 ## Feature Flag Strategy
 
-Ship behind feature flags to decouple deployment from release:
-
-```typescript
-// Feature flag check
-const flags = await getFeatureFlags(userId);
-
-if (flags.taskSharing) {
-  // New feature: task sharing
-  return <TaskSharingPanel task={task} />;
-}
-
-// Default: existing behavior
-return null;
-```
-
-**Feature flag lifecycle:**
-
-```
-1. DEPLOY with flag OFF     → Code is in production but inactive
-2. ENABLE for team/beta     → Internal testing in production environment
-3. GRADUAL ROLLOUT          → 5% → 25% → 50% → 100% of users
-4. MONITOR at each stage    → Watch error rates, performance, user feedback
-5. CLEAN UP                 → Remove flag and dead code path after full rollout
-```
-
-**Rules:**
-- Every feature flag has an owner and an expiration date
-- Clean up flags within 2 weeks of full rollout
-- Don't nest feature flags (creates exponential combinations)
-- Test both flag states (on and off) in CI
+Flag classification, ramp design, and kill-switch auditing are owned by the feature-flags-architect playbook.
+This playbook owns launch execution and rollback thresholds — see Staged Rollout below.
 
 ## Staged Rollout
 
@@ -190,6 +162,12 @@ Client metrics:
 ```typescript
 // Set up error boundary with reporting
 class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // Report to error tracking service
     reportError(error, {
@@ -255,7 +233,7 @@ Every deployment needs a rollback plan before it happens:
 3. Communicate: notify team of rollback
 
 ### Database Considerations
-- Migration [X] has a rollback: `npx prisma migrate rollback`
+- Migration rollback path: forward-fix via a new migration (preferred), a pre-written down.sql applied manually, or restore from the pre-deploy backup. `prisma migrate resolve --rolled-back` only marks a failed migration, it does not revert applied changes.
 - Data inserted by new feature: [preserved / cleaned up]
 
 ### Time to Rollback
@@ -263,11 +241,6 @@ Every deployment needs a rollback plan before it happens:
 - Redeploy previous version: < 5 minutes
 - Database rollback: < 15 minutes
 ```
-## See Also
-
-- For security pre-launch checks, see `references/security-checklist.md`
-- For performance pre-launch checklist, see `references/performance-checklist.md`
-- For accessibility verification before launch, see `references/accessibility-checklist.md`
 
 ## Common Rationalizations
 

@@ -1,5 +1,7 @@
 # Phase Quality Gates
 
+Contents: Phase 0 Seed Intake · Phase 1 Brainstorm · Phase 2 Think · Phase 3 Spec · Phase 4 Phase Plan · Phase 5 Build · Phase 6 QA · Phase 7 Done · Loop-Back Budget
+
 Each phase in the Idea Loop has a defined exit condition. The loop advances only when the gate is cleared. This file is the authoritative reference for what "done" means at each phase.
 
 ---

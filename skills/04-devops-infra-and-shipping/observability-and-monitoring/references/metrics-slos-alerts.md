@@ -73,7 +73,7 @@ Every alert must carry: **severity** (page vs ticket), an **owner/team**, and a 
 - **Page = wake a human**; reserve it for user-facing, budget-threatening, needs-action-now. Everything else is a ticket.
 - One clear owner per alert; a rotation (PagerDuty/Opsgenie/Grafana OnCall) with documented escalation.
 - Every page produces a follow-up: fix, tune the threshold, or delete the alert. A page that led to "nothing to do" is a bug in the alert.
-- Route production incidents to the **`l3-support`** agent (owns monitoring + postmortem) and drive the investigation with `systematic-debugging`.
+- Route production incidents to the **`l3-support`** agent (owns monitoring + postmortem) and drive the investigation with `debugging`.
 
 ## Dashboards that answer a question
 

@@ -1,5 +1,7 @@
 # Idea Loop — Prompt Templates
 
+Contents: Universal template · Landing Page · Three.js/Animation App · SaaS/Web App · Mobile App (Flutter) · Complex Multi-Feature App · Controlling Loop Depth · Stopping Mid-Loop · Reading Loop Progress
+
 Copy any of these into Claude Code to run the idea-loop skill.
 
 ---

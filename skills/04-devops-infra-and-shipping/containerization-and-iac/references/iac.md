@@ -56,9 +56,9 @@ apply   → only after review; only from CI or a controlled context
 verify  → confirm the resulting state matches intent; drift check
 ```
 
-- **Read `plan` for `-` (destroy) and `-/+` (replace) markers.** A replace on a stateful resource (DB, volume) means data loss disguised as an update. Route these through **`doubt-driven-development`** before apply — a wrong apply here is an incident, not a bug.
+- **Read `plan` for `-` (destroy) and `-/+` (replace) markers.** A replace on a stateful resource (DB, volume) means data loss disguised as an update. Route these through **`code-review` (`doubt-driven.md`)** before apply — a wrong apply here is an incident, not a bug.
 - **Reversibility:** prefer `create_before_destroy`, take a backup/snapshot before any destructive apply, and never let CI auto-apply a plan that destroys stateful resources without a human gate.
-- **DB provisioning + migrations** coordinate with `database-schema-designer` and the db-migration-reviewer agent — provisioning the DB and migrating its schema are two different risk surfaces.
+- **DB provisioning + migrations** coordinate with `backend` (`database.md`) and the db-migration-reviewer agent — provisioning the DB and migrating its schema are two different risk surfaces.
 
 ## Plan-review-in-CI + policy as code
 
@@ -76,5 +76,5 @@ Make safety mechanical, not aspirational:
 - Small modules, legible `plan`.
 - Least-privilege IAM; no wildcard admin; public resources explicitly denied by default.
 - `plan → review → apply` with policy checks (tfsec/checkov/OPA) as required CI gates.
-- Destructive/replace changes routed through `doubt-driven-development` + backup before apply.
+- Destructive/replace changes routed through `code-review` (`doubt-driven.md`) + backup before apply.
 - Drift detection scheduled.

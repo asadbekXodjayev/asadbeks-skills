@@ -83,16 +83,16 @@ arm of QA:
 
 | Concern | Skill(s) |
 |---|---|
-| Web vulns (XSS, CSRF, SSRF, OWASP Top 10) | `cybersec-web-security`, `security-review` |
+| Web vulns (XSS, CSRF, SSRF, OWASP Top 10) | `security-audit` (`web-pentest.md`), `security-review` |
 | Writing/hardening new code securely (STRIDE, validation) | `security-and-hardening` |
-| SAST (CodeQL/Semgrep/SARIF triage) | `tob-static-analysis`, `tob-semgrep` (author custom rules) |
-| Dependency / supply-chain risk | `tob-supply-chain`, `cybersec-vuln-scanner` |
+| SAST (CodeQL/Semgrep/SARIF triage) | `security-audit` (`static-analysis.md`), `security-audit` (`static-analysis.md` §6) (author custom rules) |
+| Dependency / supply-chain risk | `security-audit` (`supply-chain.md`), `security-audit` (`vuln-scanning.md`) |
 | Secrets hygiene / leak detection / rotation | `env-secrets-manager` |
-| Second opinion before escalating a finding | `tob-second-opinion` |
+| Second opinion before escalating a finding | `security-audit` (`second-opinion.md`) |
 
 CI tooling (gitleaks · Semgrep · `npm audit` · Dependabot · dependency-review) is the
 automation; these skills are the human-grade analysis on top. Run the skill that
-matches the surface, then verify real findings with `tob-second-opinion`.
+matches the surface, then verify real findings with `security-audit` (`second-opinion.md`).
 
 Announce the bundle up front, then sequence their outputs into the pyramid below.
 Do not silently run one in isolation.
@@ -204,17 +204,17 @@ Map every layer/gap to the skill that owns it, and invoke it:
 | Layer / gap | Skill(s) that fill it |
 |---|---|
 | UI / component QA, runtime bug hunting, screenshots | `qa-tester`, `browser-testing-with-devtools` |
-| UI build quality / anti-AI-slop / patterns | `frontend-ui-engineering` |
+| UI build quality / anti-AI-slop / patterns | `frontend` |
 | Accessibility (WCAG scan-fix-verify) | `a11y-audit` |
 | Test design / TDD discipline | `test-driven-development` |
 | CI gate / runners / artifacts | `ci-cd-and-automation` |
 | Performance (Core Web Vitals, bundle) | `performance-optimization` |
-| **Security — web vulns / OWASP** | `cybersec-web-security`, `security-review` |
+| **Security — web vulns / OWASP** | `security-audit` (`web-pentest.md`), `security-review` |
 | **Security — secure code / STRIDE** | `security-and-hardening` |
-| **Security — SAST / custom rules** | `tob-static-analysis`, `tob-semgrep` |
-| **Security — supply chain / CVEs** | `tob-supply-chain`, `cybersec-vuln-scanner` |
+| **Security — SAST / custom rules** | `security-audit` (`static-analysis.md`), `security-audit` (`static-analysis.md` §6) |
+| **Security — supply chain / CVEs** | `security-audit` (`supply-chain.md`), `security-audit` (`vuln-scanning.md`) |
 | **Security — secrets** | `env-secrets-manager` |
-| **Security — verify a finding** | `tob-second-opinion` |
+| **Security — verify a finding** | `security-audit` (`second-opinion.md`) |
 
 Rule: if a skill covers the gap, USE it — author tests/infra only for the glue
 (harness, fixtures, mocks, CI wiring) that no skill provides.
@@ -227,11 +227,11 @@ hand the failure to the right debugger with structured context, then re-verify:
 
 ```
 qa-automation-engineer (results)
-  ├─ reproducible failure ────→ systematic-debugging        (reproduce→isolate→root-cause→fix)
-  ├─ flaky / CI-only / non-repro → debugging-and-error-recovery (triage, bisect, untrusted-log safety)
+  ├─ reproducible failure ────→ debugging (SKILL.md: reproduce→root-cause→fix)
+  ├─ flaky / CI-only / non-repro → debugging (triage.md: bisect, untrusted-log safety)
   │      then the fix is made in the DOMAIN skill (see decider's bug-bundle table:
   │      api-/auth-/ui-/state-/data-/payment- bug → its owning skill)
-  └─ after the fix ───────────→ re-run the suite + verification-before-completion
+  └─ after the fix ───────────→ re-run the suite + code-review (verify.md)
                                  (a fix isn't done until the gate is green again)
 ```
 

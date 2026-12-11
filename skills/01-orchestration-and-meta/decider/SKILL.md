@@ -16,6 +16,8 @@ For non-code tasks (research, a doc, a decision, a conversational answer), the o
 
 ---
 
+> **Portability note.** Skill names throughout (`test-driven-development`, `code-review`, `verify`, …) refer to sibling playbook files in the skills folder, and the Role Ledger is a discipline, not a harness feature. If a named playbook or command isn't installed in your environment, apply the practice it names directly — plan, implement, secure/a11y/perf where the surface demands, then review, test, and verify, in that order.
+
 ## How decider thinks
 
 Every time decider is called, it works through five steps in order:
@@ -84,23 +86,23 @@ Now combine with the detected phase — the phase is the strongest signal. A tas
 
 ### Step 4 — Which skills match, and how confidently?
 
-Read `references/skill-catalogue.md` and map the task to candidates. Use detected phase to narrow the default skill set:
+Read the skill catalogue that ships alongside this file (`references/skill-catalogue.md`) and map the task to candidates. If the catalogue is missing or stale, list the skills directory itself and treat each skill's `description` as its catalogue entry (regenerate `references/skill-catalogue.md` from those descriptions when you can). Use detected phase to narrow the default skill set:
 
 **Phase → default skill set:**
 
 | Phase | Default skills to consider first |
 |---|---|
 | `PLANNING` | `thinker`, `brainstorming`, `what-if-oracle`, `writing-plans`, `idea-loop`, `sys-design` + `excalidraw-diagram` |
-| `DESIGNING` | `arch` (code/folder structure), `sys-design` + `excalidraw-diagram`, `writing-plans`, `frontend-design`, `api-and-interface-design`, `database-schema-designer`, `documentation-and-adrs` |
-| `IMPLEMENTING` | `executing-plans`, `test-driven-development`, `frontend-ui-engineering`, `backend-engineering`, `auth-and-authorization`, `api-communication`, `ai-app-engineering`, `security-and-hardening`, `git-workflow-and-versioning`, stack library skills (`zustand`, `framer-motion`, `threejs`, `stripe-integration-expert`, `localization`, `mcp-server-builder`…) |
-| `DEBUGGING` | `systematic-debugging` (reproducible) or `debugging-and-error-recovery` (non-repro / triage), `observability-and-monitoring` (prod visibility — instrument to see the bug), `browser-testing-with-devtools`, `cybersec-web-security` / `security-and-hardening` (if security-related), `pi-agent` |
-| `TESTING` | `qa-tester`, `test-driven-development`, `browser-testing-with-devtools`, `a11y-audit`, `flutter-tester` (if mobile), `verification-before-completion` |
-| `AUDITING` | `tob-audit-context`, `tob-static-analysis`, `tob-semgrep`, `cybersec-web-security`, `cybersec-vuln-scanner`, `tob-supply-chain`, `env-secrets-manager`, `tob-second-opinion` |
-| `SHIPPING` | `finishing-a-development-branch`, `verification-before-completion`, `requesting-code-review`, `ci-cd-and-automation`, `containerization-and-iac`, `observability-and-monitoring`, `shipping-and-launch`, `performance-optimization` |
-| `MAINTAINING` | `systematic-debugging`, `debugging-and-error-recovery`, `receiving-code-review`, `feature-flags-architect`, `verification-before-completion` |
+| `DESIGNING` | `arch` (code/folder structure), `sys-design` + `excalidraw-diagram`, `writing-plans`, `frontend-design`, `backend` (`api-design.md`, `database.md`), `documentation-and-adrs` |
+| `IMPLEMENTING` | `executing-plans`, `test-driven-development`, `frontend`, `backend`, `security-and-hardening`, `git-workflow-and-versioning`, stack skills (`threejs`, `mcp-server-builder`, `feature-flags-architect`…) |
+| `DEBUGGING` | `debugging` (reproducible; `triage.md` for non-repro / flaky / CI-only), `observability-and-monitoring` (prod visibility — instrument to see the bug), `browser-testing-with-devtools`, `security-audit` (`web-pentest.md`) / `security-and-hardening` (if security-related), `pi-agent` |
+| `TESTING` | `qa-tester`, `test-driven-development`, `browser-testing-with-devtools`, `a11y-audit`, `flutter-tester` (if mobile), `code-review` (`verify.md`) |
+| `AUDITING` | `security-audit` (`audit-method.md`), `security-audit` (`static-analysis.md`), `security-audit` (`static-analysis.md` §6), `security-audit` (`web-pentest.md`), `security-audit` (`vuln-scanning.md`), `security-audit` (`supply-chain.md`), `env-secrets-manager`, `security-audit` (`second-opinion.md`) |
+| `SHIPPING` | `code-review` (`finish-branch.md`), `code-review` (`verify.md`), `code-review` (`requesting.md`), `ci-cd-and-automation`, `containerization-and-iac`, `observability-and-monitoring`, `shipping-and-launch`, `performance-optimization` |
+| `MAINTAINING` | `debugging`, `code-review` (`receiving.md`), `feature-flags-architect`, `code-review` (`verify.md`) |
 | `UPDATING` | `thinker` (scoped to the delta), then IMPLEMENTING defaults |
 
-High-stakes, irreversible, or security-sensitive work in any phase → add `doubt-driven-development` as an adversarial check.
+High-stakes, irreversible, or security-sensitive work in any phase → add `code-review` (`doubt-driven.md`) as an adversarial check.
 
 Confidence levels:
 - **HIGH** — one skill clearly owns this given the phase and task. No real alternative. → Pick it, announce it, proceed.
@@ -119,14 +121,14 @@ PLAN → EXECUTE → [SECURE] → [A11Y] → [PERF] → REVIEW → TEST → VERI
 
 - **PLAN** — from `thinker` (or inline, if scope is already clear). The plan decider executes against.
 - **EXECUTE** — the domain skill(s) that do the actual work, chosen by detected phase + surface signal (table below).
-- **SECURE** *(conditional gate)* — `security-and-hardening` (+ `cybersec-web-security` for auditing existing code). **Mandatory** when the surface touches auth / tokens / sessions, untrusted input, money, PII, or irreversible actions.
+- **SECURE** *(conditional gate)* — `security-and-hardening` (+ `security-audit` (`web-pentest.md`) for auditing existing code). **Mandatory** when the surface touches auth / tokens / sessions, untrusted input, money, PII, or irreversible actions.
 - **A11Y** *(conditional gate)* — `a11y-audit`. **Mandatory** when the change touches user-facing UI.
 - **PERF** *(conditional gate)* — `performance-optimization`. **Mandatory** on perf-sensitive paths, bundle size, or Core Web Vitals surface.
 - **REVIEW** *(always)* — `code-review` (use `simplify` for cleanup-only passes).
 - **TEST** *(always)* — `test-driven-development` (write/extend tests) and/or `qa-tester` (exercise the feature).
-- **VERIFY** *(always)* — `verify` / `run` — actually run the app and observe the change.
+- **VERIFY** *(always)* — actually run the app and observe the change end-to-end (via an installed `verify`/`run` command if your environment has one, otherwise drive the affected flow by hand).
 
-High-stakes / irreversible / security-sensitive work in any phase → insert `doubt-driven-development` immediately before REVIEW.
+High-stakes / irreversible / security-sensitive work in any phase → insert `code-review` (`doubt-driven.md`) immediately before REVIEW.
 
 #### The Role Ledger — how the pipeline is enforced
 
@@ -135,7 +137,7 @@ Decider announces a ledger up front and keeps it visible, with a status per role
 ```
 ROLE LEDGER
   PLAN     ✅ scope clear from the ticket
-  EXECUTE  ⏳ systematic-debugging → frontend-ui-engineering + zustand
+  EXECUTE  ⏳ debugging → frontend (state-zustand.md)
   SECURE   ⏭ skipped — no auth/untrusted-input surface touched
   A11Y     ⏳ a11y-audit (UI changed)
   PERF     ⏭ skipped — not a perf-sensitive path
@@ -145,7 +147,7 @@ ROLE LEDGER
 ```
 
 Enforcement rules:
-- **REVIEW / TEST / VERIFY may never be `⏭ skipped`** for a task that changes code — they are the default closing move, the way launching `Explore` is the default opening move.
+- **REVIEW / TEST / VERIFY may never be `⏭ skipped`** for a task that changes code — they are the default closing move, just as reading the relevant code before editing is the default opening move.
 - **Conditional gates (SECURE / A11Y / PERF)** are `⏭ skipped` only on a genuine surface mismatch, and the one-line reason must say why.
 - A task is **not "done"** until every non-skipped role is `✅`.
 - Execute role by role; re-read each skill's `SKILL.md` immediately before its stage (conditions change between steps); update the ledger after each role. Independent legs (e.g. two EXECUTE domains, or supply-chain + secret scan) may run in parallel; dependent legs run as a pipeline.
@@ -156,26 +158,27 @@ Match the strongest signal to pick the EXECUTE skill(s) and which conditional ga
 
 | Surface signal | EXECUTE (domain) | Mandatory conditional gate(s) |
 |---|---|---|
-| User-facing UI / layout / component | `frontend-ui-engineering` (+ `frontend-design`) | A11Y |
-| Client state / React / Zustand store | `zustand` (+ `frontend-ui-engineering`) | — |
-| Animation / motion | `framer-motion` (or `threejs`) | A11Y (reduced-motion) |
-| HTTP / data-fetch / auth tokens | `api-communication` | SECURE |
-| Auth / session / login bug | `systematic-debugging` → `auth-and-authorization` (+ `cybersec-web-security` to audit) | SECURE |
-| Login / sign-up / session / roles / permissions / SSO / MFA (building it) | `auth-and-authorization` | SECURE (mandatory) |
-| API contract / endpoint shape | `api-and-interface-design` (contract) → `backend-engineering` (impl) + `api-communication` (client) | SECURE |
-| Server endpoint / handler / mutation / background job / queue / cron / webhook receiver | `backend-engineering` | SECURE (untrusted input / money / PII / irreversible) |
-| Add AI / LLM / chat / RAG / agent / streaming feature | `ai-app-engineering` (→ `15-rag`/`14-agents` deep technique, `claude-api` model specifics) | SECURE (LLM output-trust) |
-| i18n / locale text | `localization` | — |
+| User-facing UI / layout / component | `frontend` (+ `frontend-design`) | A11Y |
+| Liquid Glass / iOS glass / monochrome Apple look / glass tab bar / Bulut restyle | `liquid-glass-mono` + `frontend` (states, data, i18n) | A11Y, PERF (backdrop blur, refraction) |
+| Client state / React / Zustand store | `frontend` → `state-zustand.md` | — |
+| Animation / motion | `frontend` → `motion.md` (or `threejs`) | A11Y (reduced-motion) |
+| HTTP / data-fetch / auth tokens | `frontend` → `data-fetching.md` | SECURE |
+| Auth / session / login bug | `debugging` → `backend` → `auth.md` (+ `security-audit` (`web-pentest.md`) to audit) | SECURE |
+| Login / sign-up / session / roles / permissions / SSO / MFA (building it) | `backend` → `auth.md` | SECURE (mandatory) |
+| API contract / endpoint shape | `backend` → `api-design.md` (contract) then `server-layer.md` (impl) + `frontend` → `data-fetching.md` (client) | SECURE |
+| Server endpoint / handler / mutation / background job / queue / cron / webhook receiver | `backend` → `server-layer.md`, `jobs-and-scheduling.md`, `webhooks-and-integration.md` | SECURE (untrusted input / money / PII / irreversible) |
+| Add AI / LLM / chat / RAG / agent / streaming feature | `backend` → `ai-features.md` (→ deeper RAG / agent-architecture playbooks where installed, and your LLM provider's API reference for model specifics) | SECURE (LLM output-trust) |
+| i18n / locale text | `frontend` → `i18n.md` | — |
 | Slow page / latency / large bundle / CWV | `performance-optimization` *(is EXECUTE)* → `browser-testing-with-devtools` (measure) | PERF |
-| Data / DB / query | `database-schema-designer` | SECURE (if untrusted input) |
-| Payment / Stripe / billing | `stripe-integration-expert` | SECURE |
-| Reproducible bug | `systematic-debugging` (→ owning domain skill) | per surface above |
-| Flaky / CI-only bug | `debugging-and-error-recovery` (→ owning domain skill) | per surface above |
-| Build / CI / deploy failure | `debugging-and-error-recovery` → `ci-cd-and-automation` → `containerization-and-iac` (if packaging/runtime) → `shipping-and-launch` | — |
+| Data / DB / query | `backend` → `database.md` | SECURE (if untrusted input) |
+| Payment / Stripe / billing | `backend` → `payments-stripe.md` | SECURE |
+| Reproducible bug | `debugging` (→ owning domain skill) | per surface above |
+| Flaky / CI-only bug | `debugging` → `triage.md` (→ owning domain skill) | per surface above |
+| Build / CI / deploy failure | `debugging` → `ci-cd-and-automation` → `containerization-and-iac` (if packaging/runtime) → `shipping-and-launch` | — |
 | Containerize / Dockerfile / deploy target / Terraform / IaC / provision infra | `containerization-and-iac` | SECURE (IAM / secrets / public resources) |
 | Logging / tracing / metrics / alerts / SLO / prod "flying blind" | `observability-and-monitoring` | — (companion to PERF) |
-| Dependency vuln / leaked secret | `tob-supply-chain` + `cybersec-vuln-scanner` + `env-secrets-manager` → `tob-second-opinion` | SECURE |
-| Failing test (QA-suite handoff) | entry `qa-automation-engineer` → `systematic-debugging`/`debugging-and-error-recovery` → owning domain skill | per surface above |
+| Dependency vuln / leaked secret | `security-audit` (`supply-chain.md`) + `security-audit` (`vuln-scanning.md`) + `env-secrets-manager` → `security-audit` (`second-opinion.md`) | SECURE |
+| Failing test (QA-suite handoff) | entry `qa-automation-engineer` → `debugging` → owning domain skill | per surface above |
 
 These are starting points, not a closed list — compose the same way for any signal: pick the EXECUTE skill(s), add the conditional gates the surface demands, and always append the REVIEW → TEST → VERIFY closing trio.
 
@@ -183,7 +186,7 @@ These are starting points, not a closed list — compose the same way for any si
 
 ### Step 5 — Is there a skill at all?
 
-If nothing in the catalogue fits — the task is too narrow, too conversational, or genuinely outside skill scope — say so in one sentence, then handle the task directly using Claude's own capabilities. Do not force a skill where none belongs.
+If nothing in the catalogue fits — the task is too narrow, too conversational, or genuinely outside skill scope — say so in one sentence, then handle the task directly using the agent's own general capabilities. Do not force a skill where none belongs.
 
 ---
 
@@ -196,7 +199,7 @@ Any task that changes code gets the full pipeline as a ledger — even a one-lin
 → Detected phase: DEBUGGING (cargo edit form not disabling after trips open)
 → Surface: user-facing UI + cargo status logic. ROLE LEDGER:
   PLAN     ✅ scope clear from the ticket
-  EXECUTE  ⏳ systematic-debugging → frontend-ui-engineering
+  EXECUTE  ⏳ debugging → frontend
   SECURE   ⏭ skipped — no auth/untrusted-input/money surface touched
   A11Y     ⏳ a11y-audit — disabled-state contrast + aria-disabled on the edit action
   PERF     ⏭ skipped — not a perf-sensitive path
@@ -208,11 +211,19 @@ Any task that changes code gets the full pipeline as a ledger — even a one-lin
 
 For a trivial change the ledger is still emitted — domain skill in EXECUTE, conditional gates skipped with reasons, and REVIEW → TEST → VERIFY still run (TEST may collapse into VERIFY when no logic changed; say so in the ledger). It is never empty.
 
+**Fast path for a genuinely trivial, no-logic change** (a typo, a copy tweak, a comment): emit the ledger in one line instead of the full block, and don't re-read every role's playbook —
+
+```
+LEDGER: EXECUTE ✅ · gates ⏭ (no surface) · REVIEW ✅ (read the diff) · TEST→VERIFY ✅ (built/loaded, change visible)
+```
+
+This keeps the closing trio honest without burning context on a one-character edit. Anything with logic, data, or user-facing behavior uses the full ledger.
+
 ### Parallel legs within a role
 When a role has independent legs, run them concurrently and note it in the ledger:
 
 ```
-  EXECUTE  ⏳ (parallel) tob-static-analysis · tob-supply-chain
+  EXECUTE  ⏳ (parallel) security-audit (static-analysis.md) · security-audit (supply-chain.md)
 ```
 
 ### Non-code task → simple pick
@@ -240,7 +251,7 @@ Keep the ask tight: two or three options maximum, one line each. No walls of tex
 ```
 → No skill in the catalogue covers this directly. Handling it without one.
 ```
-Then proceed with Claude's own capabilities. (This applies to non-code tasks; a code change always carries at least the REVIEW → TEST → VERIFY trio.)
+Then proceed with the agent's own general capabilities. (This applies to non-code tasks; a code change always carries at least the REVIEW → TEST → VERIFY trio.)
 
 ---
 

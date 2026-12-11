@@ -11,7 +11,7 @@ Load plan, review critically, execute all tasks, report when complete.
 
 **Announce at start:** "I'm using the executing-plans skill to implement this plan."
 
-**Note:** Tell your human partner that Superpowers works much better with access to subagents. The quality of its work will be significantly higher if run on a platform with subagent support (such as Claude Code or Codex). If subagents are available, use superpowers:subagent-driven-development instead of this skill.
+**Note:** This workflow benefits from parallel workers. If your environment supports sub-agents (parallel workers), the subagent-driven-development playbook — a fresh worker per task with review between — generally produces higher-quality results; use it instead of this skill. Otherwise, execute task-by-task in this session with a self-review pass, as described below.
 
 ## The Process
 
@@ -19,7 +19,7 @@ Load plan, review critically, execute all tasks, report when complete.
 1. Read plan file
 2. Review critically - identify any questions or concerns about the plan
 3. If concerns: Raise them with your human partner before starting
-4. If no concerns: Create TodoWrite and proceed
+4. If no concerns: create a task checklist (your agent's todo feature or a markdown checklist mirroring the plan) and proceed
 
 ### Step 2: Execute Tasks
 
@@ -32,9 +32,14 @@ For each task:
 ### Step 3: Complete Development
 
 After all tasks complete and verified:
-- Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use superpowers:finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
+- Announce: "I'm finishing the development branch to complete this work."
+- Use the code-review (finish-branch.md) playbook to verify tests, present options, and execute the choice.
+- No such playbook available? Verify all tests pass, then present the merge/PR/cleanup options to your partner and execute their choice manually.
+
+## Execution Discipline
+
+- **Commit after each completed task.** Each task ends with its own commit so progress stays reversible and reviewable.
+- **Expected output is a contract.** If a verification's actual output differs from the plan's Expected, STOP. Don't rationalize the difference or edit the expectation to match reality — treat the divergence as a finding, surface it, and resolve the root cause before continuing.
 
 ## When to Stop and Ask for Help
 
@@ -64,7 +69,7 @@ After all tasks complete and verified:
 
 ## Integration
 
-**Required workflow skills:**
-- **superpowers:using-git-worktrees** - Ensures isolated workspace (creates one or verifies existing)
-- **superpowers:writing-plans** - Creates the plan this skill executes
-- **superpowers:finishing-a-development-branch** - Complete development after all tasks
+**Related workflow playbooks** (use if your environment provides them; otherwise apply the practice inline):
+- **using-git-worktrees** - Ensures isolated workspace (creates one or verifies existing). No playbook? Create/verify a dedicated branch or worktree by hand before starting.
+- **writing-plans** - Creates the plan this skill executes.
+- `code-review` (`finish-branch.md`) - Complete development after all tasks. No playbook? Verify tests, then merge/PR and clean up the branch manually.
